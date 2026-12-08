@@ -9,7 +9,7 @@ import { useLogin } from "../model/useLogin";
 import "./LoginForm.css";
 
 /**
- * Formulario de inicio de sesión (usuario/contraseña + GitHub/Google).
+ * Formulario de inicio de sesión (correo/contraseña + GitHub/Google).
  * Reutilizable en la app principal y en el panel de administración.
  */
 export function LoginForm({ onSuccess }) {
@@ -19,14 +19,14 @@ export function LoginForm({ onSuccess }) {
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { username: "", password: "" } });
+  } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
 
   const onSubmit = handleSubmit(async (values) => {
     try {
       const { user } = await loginMutation.mutateAsync(values);
       onSuccess?.(user);
     } catch (error) {
-      applyServerErrors(error, setError, ["username", "password"]);
+      applyServerErrors(error, setError, ["email", "password"]);
     }
   });
 
@@ -38,8 +38,8 @@ export function LoginForm({ onSuccess }) {
             {errors.root.server.message}
           </p>
         )}
-        <Field label="Usuario" error={errors.username?.message}>
-          {(a11y) => <input {...a11y} autoComplete="username" autoFocus {...register("username")} />}
+        <Field label="Correo electrónico" error={errors.email?.message}>
+          {(a11y) => <input {...a11y} type="email" autoComplete="email" autoFocus {...register("email")} />}
         </Field>
         <Field label="Contraseña" error={errors.password?.message}>
           {(a11y) => <input {...a11y} type="password" autoComplete="current-password" {...register("password")} />}
@@ -62,7 +62,7 @@ export function LoginForm({ onSuccess }) {
       </div>
       {USE_MOCKS && (
         <p className="login-form__mock-hint">
-          Modo demo (sin backend): usa <code>admin</code> / <code>admin123</code> o <code>supervisor</code> / <code>super123</code>.
+          Modo demo (sin backend): usa <code>admin@servicio-militar.bo</code> / <code>admin123</code> o <code>supervisor@servicio-militar.bo</code> / <code>super123</code>.
           GitHub y Google se activan cuando el backend esté conectado.
         </p>
       )}

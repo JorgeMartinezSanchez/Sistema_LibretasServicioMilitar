@@ -23,8 +23,13 @@ orden "en servidor", permisos por rol, errores de validación y latencia.
 - `VITE_MOCK_ERROR_RATE=0.3` hace fallar el 30 % de las peticiones, para probar los estados de error y el botón "Reintentar".
 - Se carga con `import()` dinámico: no entra en el bundle si el mock está apagado.
 
-Usuarios demo: `admin / admin123` (ADMIN), `supervisor / super123` (SUPERVISOR),
-`registrador / regis123` (sin acceso al panel).
+Usuarios demo (se entra con **correo** y contraseña):
+
+| Correo | Contraseña | Rol |
+|---|---|---|
+| `admin@servicio-militar.bo` | `admin123` | ADMIN |
+| `supervisor@servicio-militar.bo` | `super123` | SUPERVISOR |
+| `registrador@servicio-militar.bo` | `regis123` | REGISTRADOR (sin acceso al panel) |
 
 ## Vistas y permisos
 
@@ -81,7 +86,7 @@ entre subdominios). En POST/PATCH se envía `X-CSRFToken` si existe la cookie
 
 | Método | Ruta | Respuesta |
 |---|---|---|
-| POST | `/api/auth/login/` `{username, password}` | `{ user }` + cookie |
+| POST | `/api/auth/login/` `{email, password}` | `{ user }` + cookie |
 | POST | `/api/auth/logout/` | 204 |
 | GET | `/api/auth/me/` | `user` o 401 |
 | GET | `/api/auth/{github,google}/login/?next=` | redirección OAuth |
@@ -90,6 +95,12 @@ entre subdominios). En POST/PATCH se envía `X-CSRFToken` si existe la cookie
 | PATCH | `/api/users/:id/` `{role?, is_active?}` | `user` |
 | GET | `/api/metrics/summary/?days=7\|30\|90` | ver abajo |
 | GET | `/api/audit/?page&page_size&search&action&entity&date_from&date_to&ordering` | lista paginada |
+
+**Login por correo**: igual que el `LoginPage` de la app principal, el inicio de
+sesión es con `email` + `password`. En Django esto implica un `User` propio
+(`AUTH_USER_MODEL`) con `email = models.EmailField(unique=True)` y
+`USERNAME_FIELD = "email"`, para que `authenticate(email=..., password=...)`
+funcione. El campo `username` se mantiene como dato visible en el panel.
 
 **user**: `{ id, username, first_name, last_name, full_name, email, role, is_active, date_joined, last_login }`
 con `role ∈ ADMIN | SUPERVISOR | REGISTRADOR | RECEPCIONISTA | ENTREGADOR`.

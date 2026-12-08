@@ -1,7 +1,7 @@
 import { http } from "@/shared/api";
 import { API_URL } from "@/shared/config";
 
-/** POST /api/auth/login/ -> { user }. El backend responde con la cookie del JWT. */
+/** POST /api/auth/login/ { email, password } -> { user }. El backend responde con la cookie del JWT. */
 export const login = (credentials) => http.post("/api/auth/login/", credentials);
 
 /** POST /api/auth/logout/ -> borra la cookie en el backend. */
