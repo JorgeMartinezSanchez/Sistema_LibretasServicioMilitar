@@ -5,6 +5,7 @@ import { useSession } from "@/entities/session";
 import { ROLE_LABELS, ROLES } from "@/entities/user";
 import logoImg from "@/shared/assets/logo.png";
 import { ADMIN_ROUTES } from "@/shared/config";
+import { DataSourceBadge } from "@/shared/ui";
 import "./AdminLayout.css";
 
 const NAV_ITEMS = [
@@ -45,6 +46,7 @@ export function AdminLayout() {
           <span className="ui-visually-hidden">Menú</span>
         </button>
         <span className="admin-topbar__title">Panel de administración</span>
+        <DataSourceBadge />
       </header>
 
       <aside id="admin-sidebar" className={`admin-sidebar ${menuOpen ? "admin-sidebar--open" : ""}`}>
@@ -55,6 +57,7 @@ export function AdminLayout() {
             <span>Servicio Militar</span>
           </div>
         </div>
+        <DataSourceBadge className="admin-sidebar__source" />
         <nav aria-label="Secciones del panel">
           <ul className="admin-sidebar__nav">
             {items.map((item) => (

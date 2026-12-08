@@ -109,3 +109,5 @@
   .admin-layout__backdrop { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.45); }
   .admin-main { padding: 1.25rem 1rem; }
 }
+.admin-sidebar__source { align-self: flex-start; }
+@media (max-width: 900px) { .admin-sidebar__source { display: none; } }

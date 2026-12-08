@@ -10,3 +10,4 @@ export { DataTable } from "./DataTable";
 export { PageHeader } from "./PageHeader";
 export { SearchInput } from "./SearchInput";
 export { QueryState, LoadingState, EmptyState, ErrorState } from "./QueryState";
+export { DataSourceBadge } from "./DataSourceBadge";
