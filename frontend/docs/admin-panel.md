@@ -44,6 +44,52 @@ Usuarios demo (se entra con **correo** y contraseña):
 | `supervisor@servicio-militar.bo` | `super123` | SUPERVISOR |
 | `registrador@servicio-militar.bo` | `regis123` | REGISTRADOR (sin acceso al panel) |
 
+## Conectar con Django
+
+Toda la comunicación pasa por `src/shared/api/httpClient.js`:
+
+- `djangoApi` (alias `http`): lo usan las entidades. `fetch` con
+  `credentials: "include"` (cookie del JWT), `X-CSRFToken` automático en
+  POST/PATCH/PUT/DELETE (si no hay cookie `csrftoken`, la pide antes a
+  `GET /api/auth/csrf/`), timeout de 15 s, cancelación con `AbortSignal` y
+  errores normalizados al formato de DRF (`ApiError`).
+- `flaskApi`: igual pero sin CSRF, para `servicios.dominio.com`.
+- `createHttpClient({ baseUrl })`: por si hace falta otro backend.
+
+De dónde salen los datos se elige con variables de entorno (ver `.env.example`):
+
+| Configuración | Resultado |
+|---|---|
+| nada | backend falso (mock) |
+| `VITE_USE_MOCKS=false` | Django real vía proxy de Vite: `/api` → `localhost:8000`, `/flask` → `localhost:5000` |
+| `VITE_DJANGO_URL=https://…` | Django real en esa URL (Docker / producción) |
+
+Recomendado en desarrollo: `VITE_USE_MOCKS=false` en `frontend/.env.local`,
+`python manage.py runserver` en el puerto 8000 y `npm run dev` /
+`npm run dev:admin`. Con el proxy no hace falta CORS. Mientras se usa el mock,
+el panel muestra la etiqueta **"Datos de prueba"**.
+
+### Lo que Django necesita para que funcione de punta a punta
+
+1. **Endpoints** de la tabla "Contrato de API" (abajo), más `GET /api/auth/csrf/`
+   con `@ensure_csrf_cookie`.
+2. **User propio** (`AUTH_USER_MODEL`) con `email` único, `USERNAME_FIELD = "email"`
+   y campo `role`.
+3. **JWT en cookie httpOnly**: login responde `Set-Cookie` y una clase de
+   autenticación de DRF lo lee de la cookie (p. ej. simplejwt con una
+   `JWTAuthentication` que lea `request.COOKIES`).
+4. **Permisos por rol** en cada vista (ADMIN para `/api/users/`, ADMIN o
+   SUPERVISOR para métricas y auditoría).
+5. **Paginación, búsqueda y orden** de DRF: `PageNumberPagination` con
+   `page_size_query_param = "page_size"`, `SearchFilter`, `OrderingFilter`,
+   `django_filters`.
+6. **Settings** cuando el frontend está en otro origen (Docker / producción):
+   `corsheaders.middleware.CorsMiddleware` en `MIDDLEWARE` (está instalado pero
+   no en el middleware), `CORS_ALLOWED_ORIGINS` con los dos frontends,
+   `CORS_ALLOW_CREDENTIALS = True`, `CSRF_TRUSTED_ORIGINS`, `ALLOWED_HOSTS`, y
+   cookies con `Domain=.dominio.com` (`CSRF_COOKIE_DOMAIN` y la del JWT) para
+   que la sesión sirva en `dominio.com` y `admin.dominio.com`.
+
 ## Vistas y permisos
 
 | Ruta          | Vista             | Roles                |
