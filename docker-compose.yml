@@ -35,9 +35,11 @@ services:
       args:
         VITE_DJANGO_URL: https://backend.${DOMAIN}
         VITE_FLASK_URL: https://servicios.${DOMAIN}
+        VITE_ADMIN_URL: https://admin.${DOMAIN}
 
   admin:
     build:
       args:
         VITE_DJANGO_URL: https://backend.${DOMAIN}
         VITE_FLASK_URL: https://servicios.${DOMAIN}
+        VITE_ADMIN_URL: https://admin.${DOMAIN}

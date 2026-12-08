@@ -8,7 +8,18 @@ import { MOCK_ERROR_RATE } from "@/shared/config";
 import { ApiError, toApiError } from "../ApiError";
 import { AUDIT_ACTIONS, LIBRETA_STATES, getDb, normalizeText } from "./db";
 
-const SESSION_KEY = "mock_session_user_id";
+// La sesión del mock vive en una cookie (como el JWT real). Las cookies no
+// distinguen puertos, así que localhost:5173 (app) y localhost:5174 (panel)
+// comparten la sesión, igual que dominio.com y admin.dominio.com en producción.
+const SESSION_COOKIE = "mock_session_user_id";
+
+const readSession = () => document.cookie.match(new RegExp(`(?:^|; )${SESSION_COOKIE}=(\\d+)`))?.[1] ?? null;
+const writeSession = (id) => {
+  document.cookie = `${SESSION_COOKIE}=${id}; path=/; SameSite=Lax`;
+};
+const clearSession = () => {
+  document.cookie = `${SESSION_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
+};
 // Login por correo (en Django: USERNAME_FIELD = "email" en el User propio)
 const DEMO_PASSWORDS = {
   "admin@servicio-militar.bo": "admin123",
@@ -33,7 +44,7 @@ const fail = (status, data) => {
 };
 
 function currentUser() {
-  const id = Number(sessionStorage.getItem(SESSION_KEY));
+  const id = Number(readSession());
   return getDb().users.find((u) => u.id === id && u.is_active) ?? null;
 }
 
@@ -111,7 +122,7 @@ const routes = [
       if (!user || DEMO_PASSWORDS[user.email] !== body?.password)
         fail(400, { non_field_errors: ["Correo o contraseña incorrectos."] });
       if (!user.is_active) fail(403, { detail: "La cuenta está desactivada." });
-      sessionStorage.setItem(SESSION_KEY, String(user.id));
+      writeSession(user.id);
       user.last_login = new Date().toISOString();
       addAudit(user, "LOGIN", "Sesion", null, "Correo/contraseña");
       return { user };
@@ -123,7 +134,7 @@ const routes = [
     handler: () => {
       const user = currentUser();
       if (user) addAudit(user, "LOGOUT", "Sesion", null, "");
-      sessionStorage.removeItem(SESSION_KEY);
+      clearSession();
       return null;
     },
   },

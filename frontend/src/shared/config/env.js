@@ -3,6 +3,10 @@ export const IS_ADMIN = APP === "admin";
 export const DJANGO_URL = import.meta.env.VITE_DJANGO_URL;
 export const FLASK_URL = import.meta.env.VITE_FLASK_URL;
 
+// URL del panel de administración (otra app / subdominio). Los ADMIN y
+// SUPERVISOR que inician sesión en la app principal se redirigen aquí.
+export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL ?? "http://localhost:5174";
+
 // URL base de la API. Sin VITE_DJANGO_URL se usan rutas relativas (/api/...),
 // que el proxy de Vite (vite.config.js) o nginx redirigen al backend.
 export const API_URL = DJANGO_URL ?? "";

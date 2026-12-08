@@ -7,10 +7,23 @@ código que la app principal con `APP=admin` (ver `Dockerfile`).
 
 ```bash
 npm install
-npm run dev:admin        # http://localhost:5173 (panel)
-npm run dev              # app principal
+npm run dev              # app principal  -> http://localhost:5173
+npm run dev:admin        # panel          -> http://localhost:5174
 npm run build:admin      # build de producción del panel
 ```
+
+### Del login principal al panel
+
+Al iniciar sesión en el `LoginPage` de la app principal, ADMIN y SUPERVISOR
+se redirigen a `VITE_ADMIN_URL` (por defecto `http://localhost:5174`; en
+producción `https://admin.${DOMAIN}`, definido en `docker-compose.yml`). Los
+demás roles se quedan en la app principal.
+
+La sesión pasa de una app a otra por **cookie**: en producción el backend debe
+emitir la cookie del JWT con `Domain=.dominio.com` para que `admin.` la reciba.
+En modo mock la sesión también es una cookie, y como las cookies no distinguen
+puertos, `localhost:5173` y `localhost:5174` la comparten. Para probarlo hay que
+levantar las dos apps a la vez.
 
 ### Modo mock (sin backend)
 
