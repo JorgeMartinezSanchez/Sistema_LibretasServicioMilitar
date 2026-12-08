@@ -1,0 +1,12 @@
+body{
+    margin: 0;
+}
+
+:root{
+    background-color: antiquewhite;
+    font-family: Arial;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}

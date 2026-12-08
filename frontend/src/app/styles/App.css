@@ -1,1 +1,32 @@
+#title-bar {
+    background-image: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), url('../../shared/assets/camuflaje.jpg');
+    background-size: 350px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
 
+#title-bar__logo {
+    width: 90px;
+    height: 90px;
+    padding: 10px;
+    margin-left: 10px;
+}
+
+#title-bar__login {
+    margin-right: 1em;
+    font-size: 1.1rem;
+    border: 2px solid #efeed7;
+    color: #efeed7;
+    background-image: url('../../shared/assets/tela-beige.webp');
+    background-size: 300px;
+    height: 2.4em;
+    width: 8.6em;
+    transition: background-color,
+                transform
+}
+
+#title-bar__login:hover{
+    color: #000000;
+    transform: translateY(2px);
+}
