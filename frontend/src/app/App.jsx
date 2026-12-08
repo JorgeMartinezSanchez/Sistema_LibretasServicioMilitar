@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import heroImg from '@/shared/assets/Logo_Ejército_de_Bolivia.png'
+import logoImg from '@/shared/assets/logo.png'
 import './styles/App.css'
 
 function App() {
@@ -7,7 +7,7 @@ function App() {
 
   return (
     <section id='title-bar'>
-      <img id='title-bar__logo' src={heroImg}/>
+      <img id='title-bar__logo' src={logoImg}/>
       <button id='title-bar__login'>Iniciar Sesion</button>
     </section>
   )
