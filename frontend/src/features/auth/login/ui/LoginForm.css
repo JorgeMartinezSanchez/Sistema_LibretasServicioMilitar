@@ -1,0 +1,8 @@
+.login-form { display: grid; gap: 1.25rem; }
+.login-form__divider { display: flex; align-items: center; gap: 0.75rem; color: var(--c-muted); font-size: 0.85rem; }
+.login-form__divider::before,
+.login-form__divider::after { content: ""; flex: 1; height: 1px; background: var(--c-border); }
+.login-form__oauth { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.login-form__oauth a { text-decoration: none; }
+.login-form__oauth a[aria-disabled] { opacity: 0.55; cursor: not-allowed; }
+.login-form__mock-hint { margin: 0; padding: 0.6rem 0.8rem; border-radius: var(--radius); background: var(--c-olive-100); font-size: 0.85rem; }

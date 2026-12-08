@@ -1,0 +1,111 @@
+.admin-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  background: var(--c-sand);
+  color: var(--c-text);
+}
+
+.admin-layout__skip {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-radius: var(--radius);
+}
+.admin-layout__skip:focus { left: 0.5rem; }
+
+.admin-topbar { display: none; }
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.25rem 1rem;
+  color: #f2f0e1;
+  background-image: linear-gradient(rgba(30, 35, 15, 0.82), rgba(30, 35, 15, 0.9)), url("../../../shared/assets/camuflaje.jpg");
+  background-size: 350px;
+}
+.admin-sidebar__brand { display: flex; align-items: center; gap: 0.75rem; }
+.admin-sidebar__brand img {
+  width: 56px;
+  height: 44px;
+  object-fit: contain;
+  padding: 2px;
+  background: var(--c-khaki);
+  border: 2px solid green;
+  border-radius: 8px;
+}
+.admin-sidebar__brand div { display: flex; flex-direction: column; line-height: 1.2; }
+.admin-sidebar__brand span { font-size: 0.8rem; opacity: 0.8; }
+
+.admin-sidebar__nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.admin-sidebar__nav a {
+  display: block;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+}
+.admin-sidebar__nav a:hover { background: rgba(255, 255, 255, 0.1); }
+.admin-sidebar__nav a.is-active { background: var(--c-khaki); color: var(--c-olive-900); }
+
+.admin-sidebar__user {
+  margin-top: auto;
+  display: grid;
+  gap: 0.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.admin-sidebar__user-name { font-weight: 700; }
+.admin-sidebar__user-role { font-size: 0.85rem; opacity: 0.8; }
+.admin-sidebar__logout { margin-top: 0.5rem; justify-content: flex-start; color: inherit; border-color: rgba(255, 255, 255, 0.3); }
+
+.admin-main { padding: 2rem; min-width: 0; outline: none; }
+
+.admin-layout__backdrop { display: none; }
+
+/* ===== Móvil / tablet ===== */
+@media (max-width: 900px) {
+  .admin-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .admin-topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 0.5rem 1rem;
+    background: var(--c-olive-900);
+    color: #fff;
+  }
+  .admin-topbar__menu {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: var(--radius);
+    background: none;
+    color: inherit;
+    font-size: 1.3rem;
+    cursor: pointer;
+  }
+  .admin-topbar__title { font-weight: 700; }
+  .admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: min(280px, 85vw);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
+  }
+  .admin-sidebar--open { transform: none; visibility: visible; }
+  .admin-layout__backdrop { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, 0.45); }
+  .admin-main { padding: 1.25rem 1rem; }
+}
