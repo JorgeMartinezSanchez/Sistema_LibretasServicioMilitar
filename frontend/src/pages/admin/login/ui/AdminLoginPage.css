@@ -1,0 +1,28 @@
+.admin-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url("../../../../shared/assets/camuflaje.jpg");
+  background-size: 350px;
+}
+.admin-login__card {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 1rem;
+  padding: 2rem;
+  background: var(--c-surface);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+.admin-login__card h1 { margin: 0; text-align: center; font-size: 1.4rem; color: var(--c-olive-900); }
+.admin-login__logo {
+  justify-self: center;
+  width: 110px;
+  height: 82px;
+  object-fit: contain;
+  padding: 3px;
+  background: var(--c-khaki);
+  border: 3px solid green;
+  border-radius: 10px;
+}

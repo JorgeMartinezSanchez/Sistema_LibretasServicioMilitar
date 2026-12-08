@@ -1,0 +1,114 @@
+# Panel de administración (admin.dominio.com)
+
+Panel propio en React (no usa el admin de Django). Se compila desde el mismo
+código que la app principal con `APP=admin` (ver `Dockerfile`).
+
+## Cómo correrlo
+
+```bash
+npm install
+npm run dev:admin        # http://localhost:5173 (panel)
+npm run dev              # app principal
+npm run build:admin      # build de producción del panel
+```
+
+### Modo mock (sin backend)
+
+Mientras Django no tenga la API, el panel usa un **backend falso en memoria**
+(`src/shared/api/mock/`) que imita el contrato de abajo: paginación, filtros y
+orden "en servidor", permisos por rol, errores de validación y latencia.
+
+- Se activa solo cuando **no** hay `VITE_DJANGO_URL`, o forzándolo con `VITE_USE_MOCKS=true`.
+- `VITE_USE_MOCKS=false` lo apaga siempre. En producción (Docker) `VITE_DJANGO_URL` viene definido, así que usa la API real.
+- `VITE_MOCK_ERROR_RATE=0.3` hace fallar el 30 % de las peticiones, para probar los estados de error y el botón "Reintentar".
+- Se carga con `import()` dinámico: no entra en el bundle si el mock está apagado.
+
+Usuarios demo: `admin / admin123` (ADMIN), `supervisor / super123` (SUPERVISOR),
+`registrador / regis123` (sin acceso al panel).
+
+## Vistas y permisos
+
+| Ruta          | Vista             | Roles                |
+|---------------|-------------------|----------------------|
+| `/usuarios`   | Usuarios y roles  | ADMIN                |
+| `/metricas`   | Métricas          | ADMIN, SUPERVISOR    |
+| `/auditoria`  | Auditoría         | ADMIN, SUPERVISOR    |
+| `/login`      | Inicio de sesión  | público              |
+| `/sin-acceso` | Sin permisos      | público              |
+
+La verificación en el frontend (`RequireRole`) es solo UX: **el backend debe
+validar el rol en cada endpoint** (requisito 2).
+
+## Estructura (Feature-Sliced Design)
+
+Regla: cada capa solo importa de las capas de **abajo**
+(`app → pages → widgets → features → entities → shared`).
+
+```
+src/
+├── app/            main.jsx, providers (QueryProvider), routers (main/admin)
+├── pages/admin/    login, users, metrics, audit, unauthorized, not-found
+├── widgets/        admin-layout, users-table, audit-log, metrics-overview
+├── features/
+│   ├── auth/       login (LoginForm), logout, require-role
+│   └── user/       create (crear usuario), edit (rol / activo)
+├── entities/       session, user, audit, metrics  → api + model + ui
+└── shared/         api (httpClient, ApiError, mock), ui (kit), lib, config
+```
+
+## Requisitos de UX cubiertos (req. 10)
+
+- **Cargando / vacío / error con reintentar**: `shared/ui/QueryState`.
+- **Gana el último filtro**: cada combinación de filtros es una clave distinta
+  de TanStack Query y la petición recibe un `AbortSignal`; una respuesta vieja
+  nunca pisa la tabla del filtro actual.
+- **Filtros en la URL**: recargar o compartir el enlace conserva página, orden y filtros.
+- **Sincronización entre vistas sin recargar**: crear/editar un usuario invalida
+  `users`, `metrics` y `audit`; las otras vistas se actualizan solas.
+- **Cerrar sesión limpia la caché**: `queryClient.clear()`. Un 401 en cualquier
+  petición también cierra la sesión local y manda al login.
+- **Validación en cliente sin perder lo escrito**: react-hook-form + zod; los
+  errores 400 del backend se muestran en su campo (`applyServerErrors`).
+- **Móvil y teclado**: menú lateral desplegable, tablas como tarjetas en móvil,
+  `<dialog>` nativo (foco atrapado, Esc), "Saltar al contenido", foco visible.
+
+## Contrato de API que espera el panel
+
+Todas las rutas van con `credentials: "include"` (cookie con el JWT compartida
+entre subdominios). En POST/PATCH se envía `X-CSRFToken` si existe la cookie
+`csrftoken`. Errores en formato DRF: `{ "detail": "..." }` o
+`{ "campo": ["mensaje"] }`.
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| POST | `/api/auth/login/` `{username, password}` | `{ user }` + cookie |
+| POST | `/api/auth/logout/` | 204 |
+| GET | `/api/auth/me/` | `user` o 401 |
+| GET | `/api/auth/{github,google}/login/?next=` | redirección OAuth |
+| GET | `/api/users/?page&page_size&search&role&is_active&ordering` | lista paginada |
+| POST | `/api/users/` `{username, first_name, last_name, email, role}` | `user` |
+| PATCH | `/api/users/:id/` `{role?, is_active?}` | `user` |
+| GET | `/api/metrics/summary/?days=7\|30\|90` | ver abajo |
+| GET | `/api/audit/?page&page_size&search&action&entity&date_from&date_to&ordering` | lista paginada |
+
+**user**: `{ id, username, first_name, last_name, full_name, email, role, is_active, date_joined, last_login }`
+con `role ∈ ADMIN | SUPERVISOR | REGISTRADOR | RECEPCIONISTA | ENTREGADOR`.
+
+**Lista paginada** (PageNumberPagination de DRF): `{ count, next, previous, results }`.
+`ordering` es `campo` o `-campo` (OrderingFilter de DRF).
+
+**Evento de auditoría**: `{ id, timestamp, actor, actor_id, action, entity, entity_id, detail, ip }`
+con `action ∈ LOGIN | LOGOUT | CREATE | UPDATE | DELETE | STATE_CHANGE | ROLE_CHANGE`.
+
+**Métricas**:
+```json
+{
+  "generated_at": "ISO", "days": 30,
+  "total_usuarios": 0, "usuarios_activos": 0, "total_libretas": 0, "eventos_periodo": 0,
+  "libretas_por_estado": [{ "estado": "REG", "label": "Registrado", "total": 0 }],
+  "usuarios_por_rol": [{ "role": "ADMIN", "total": 0 }],
+  "actividad_diaria": [{ "fecha": "2026-12-01", "total": 0 }]
+}
+```
+Si las métricas se sirven desde Flask, solo cambia la URL base en
+`entities/metrics/api/metricsApi.js` (`{ baseUrl: FLASK_URL }`).
