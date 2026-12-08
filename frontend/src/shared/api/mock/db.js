@@ -115,7 +115,7 @@ function buildAudit(rand, users, total) {
     } else if (action === "ROLE_CHANGE") {
       detail = `Rol cambiado a ${pick(rand, ROLES)}`;
     } else if (action === "LOGIN") {
-      detail = pick(rand, ["Usuario/contraseña", "GitHub", "Google"]);
+      detail = pick(rand, ["Correo/contraseña", "GitHub", "Google"]);
     }
     entries.push({
       id: total - i,

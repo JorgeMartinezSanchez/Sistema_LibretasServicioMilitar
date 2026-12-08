@@ -9,7 +9,12 @@ import { ApiError, toApiError } from "../ApiError";
 import { AUDIT_ACTIONS, LIBRETA_STATES, getDb, normalizeText } from "./db";
 
 const SESSION_KEY = "mock_session_user_id";
-const DEMO_PASSWORDS = { admin: "admin123", supervisor: "super123", registrador: "regis123" };
+// Login por correo (en Django: USERNAME_FIELD = "email" en el User propio)
+const DEMO_PASSWORDS = {
+  "admin@servicio-militar.bo": "admin123",
+  "supervisor@servicio-militar.bo": "super123",
+  "registrador@servicio-militar.bo": "regis123",
+};
 const ROLES = ["ADMIN", "SUPERVISOR", "REGISTRADOR", "RECEPCIONISTA", "ENTREGADOR"];
 
 function delay(signal) {
@@ -101,13 +106,14 @@ const routes = [
     method: "POST",
     path: /^\/api\/auth\/login\/$/,
     handler: ({ body }) => {
-      const user = getDb().users.find((u) => u.username === body?.username);
-      if (!user || DEMO_PASSWORDS[user.username] !== body?.password)
-        fail(400, { non_field_errors: ["Usuario o contraseña incorrectos."] });
+      const email = String(body?.email ?? "").trim().toLowerCase();
+      const user = getDb().users.find((u) => u.email.toLowerCase() === email);
+      if (!user || DEMO_PASSWORDS[user.email] !== body?.password)
+        fail(400, { non_field_errors: ["Correo o contraseña incorrectos."] });
       if (!user.is_active) fail(403, { detail: "La cuenta está desactivada." });
       sessionStorage.setItem(SESSION_KEY, String(user.id));
       user.last_login = new Date().toISOString();
-      addAudit(user, "LOGIN", "Sesion", null, "Usuario/contraseña");
+      addAudit(user, "LOGIN", "Sesion", null, "Correo/contraseña");
       return { user };
     },
   },
