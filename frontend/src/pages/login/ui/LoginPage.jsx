@@ -1,14 +1,20 @@
 import { useState } from 'react'
 import logoImg from '@/shared/assets/logo.png'
-import './styles/App.css'
 
 function LoginPage() {
 
   return (
-    <section id='title-bar'>
-      <img id='title-bar__logo' src={logoImg}/>
-      <button id='title-bar__login'>Iniciar Sesion</button>
-    </section>
+    <div id='login-background'>
+      <form id='login-form'>
+        <h5>Inicia Sesion</h5>
+        <label for="login-email">Correo Electronico</label>
+        <input type="email" id='login-email'/>
+        <label for="login-password">Contraseña</label>
+        <input type="password" id='login-password'/>
+
+        <button id='login-button'>Iniciar Sesion</button>
+      </form>
+    </div>
   )
 }
 
