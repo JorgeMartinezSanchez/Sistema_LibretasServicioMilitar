@@ -7,7 +7,7 @@ import { Button, Field, Modal } from "@/shared/ui";
 import { CREATE_USER_FIELDS, createUserSchema } from "../model/createUserSchema";
 import { useCreateUser } from "../model/useCreateUser";
 
-const EMPTY = { username: "", first_name: "", last_name: "", email: "", role: "" };
+const EMPTY = { username: "", first_name: "", last_name: "", email: "", role: "", password: "" };
 
 export function CreateUserButton() {
   const [open, setOpen] = useState(false);
@@ -25,7 +25,8 @@ export function CreateUserButton() {
 
   const onSubmit = handleSubmit(async (values) => {
     try {
-      await mutation.mutateAsync(values);
+      const { password, ...rest } = values;
+      await mutation.mutateAsync(password ? values : rest);
       reset(EMPTY);
       close();
     } catch (error) {
@@ -70,6 +71,13 @@ export function CreateUserButton() {
           </Field>
           <Field label="Correo electrónico" error={errors.email?.message}>
             {(a11y) => <input {...a11y} type="email" autoComplete="email" {...register("email")} />}
+          </Field>
+          <Field
+            label="Contraseña inicial (opcional)"
+            error={errors.password?.message}
+            hint="Si la dejas vacía, la persona solo podrá entrar con GitHub o Google."
+          >
+            {(a11y) => <input {...a11y} type="password" autoComplete="new-password" {...register("password")} />}
           </Field>
           <Field label="Rol" error={errors.role?.message}>
             {(a11y) => (

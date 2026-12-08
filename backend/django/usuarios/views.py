@@ -1,0 +1,105 @@
+from django.contrib.auth import user_logged_in
+from django.db.models import Value
+from django.db.models.functions import Concat
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, mixins, status, viewsets
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .authentication import delete_jwt_cookie, set_jwt_cookie
+from .filters import UsuarioFilter
+from .models import Usuario
+from .permissions import EsAdmin
+from .serializers import CrearUsuarioSerializer, EditarUsuarioSerializer, LoginSerializer, UsuarioSerializer
+
+
+@method_decorator(ensure_csrf_cookie, name="dispatch")
+class CsrfView(APIView):
+    """GET /api/auth/csrf/ -> pone la cookie csrftoken (el frontend la lee y la reenvía)."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class LoginView(APIView):
+    """POST /api/auth/login/ {email, password} -> {user} + cookie con el JWT."""
+
+    # Sin autenticación: una cookie vencida no debe impedir volver a entrar.
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        user_logged_in.send(sender=user.__class__, request=request, user=user)  # actualiza last_login
+        response = Response({"user": UsuarioSerializer(user).data})
+        return set_jwt_cookie(response, user)
+
+
+class LogoutView(APIView):
+    """POST /api/auth/logout/ -> borra la cookie."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        return delete_jwt_cookie(Response(status=status.HTTP_204_NO_CONTENT))
+
+
+class MeView(APIView):
+    """GET /api/auth/me/ -> usuario autenticado (401 si no hay sesión)."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response(UsuarioSerializer(request.user).data)
+
+
+class UsuarioViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.RetrieveModelMixin,
+                     mixins.UpdateModelMixin, viewsets.GenericViewSet):
+    """
+    /api/users/  (solo ADMIN)
+      GET    ?page&page_size&search&role&is_active&ordering
+      POST   {username, first_name, last_name, email, role, password?}
+      PATCH  /:id/ {role?, is_active?, first_name?, last_name?}
+    """
+
+    permission_classes = [EsAdmin]
+    http_method_names = ["get", "post", "patch", "head", "options"]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_class = UsuarioFilter
+    search_fields = ["username", "first_name", "last_name", "email"]
+    ordering_fields = ["username", "full_name_sort", "email", "role", "date_joined", "last_login"]
+    ordering = ["-date_joined"]
+
+    def get_queryset(self):
+        return Usuario.objects.annotate(full_name_sort=Concat("first_name", Value(" "), "last_name"))
+
+    def get_serializer_class(self):
+        if self.action == "create":
+            return CrearUsuarioSerializer
+        if self.action in ("update", "partial_update"):
+            return EditarUsuarioSerializer
+        return UsuarioSerializer
+
+    def list(self, request, *args, **kwargs):
+        # El frontend ordena por "full_name"; en la BD es el campo anotado.
+        ordering = request.query_params.get("ordering", "")
+        if ordering.lstrip("-") == "full_name":
+            request.query_params._mutable = True
+            request.query_params["ordering"] = ordering.replace("full_name", "full_name_sort")
+            request.query_params._mutable = False
+        return super().list(request, *args, **kwargs)
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        return Response(UsuarioSerializer(user).data, status=status.HTTP_201_CREATED)

@@ -1,5 +1,5 @@
 from django.db import models
-from ..personas.models import Premilitar, Militar
+from personas.models import Premilitar, Militar
 
 class Libreta(models.Model):
     

@@ -38,6 +38,7 @@ export function toApiError(status, data) {
 
   if (data && typeof data === "object") {
     if (typeof data.detail === "string") message = data.detail;
+    else if (Array.isArray(data.detail)) message = data.detail.join(" ");
     else if (typeof data.message === "string") message = data.message;
 
     const fields = Object.entries(data).filter(
