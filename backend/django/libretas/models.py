@@ -3,7 +3,12 @@ from ..personas.models import Premilitar, Militar
 
 class Libreta(models.Model):
     
-    fecha_inicio = models.DateField()
+    fecha_inicio = models.DateField(auto_now_add=True)
+
+    premilitar = models.ForeignKey(
+        Premilitar,
+        on_delete=models.CASCADE
+    )
 
     class EstadoLibreta(models.TextChoices):
         REGISTRADO = 'REG', 'REGISTRADO'
@@ -19,11 +24,6 @@ class Libreta(models.Model):
         max_length=3,
         choices=EstadoLibreta.choices,
         default=EstadoLibreta.REGISTRADO,
-    )
-
-    premilitar = models.ForeignKey(
-        Premilitar,
-        on_delete=models.CASCADE
     )
 
     militar = models.ForeignKey(
