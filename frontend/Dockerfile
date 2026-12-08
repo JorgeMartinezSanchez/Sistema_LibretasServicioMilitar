@@ -14,11 +14,13 @@ COPY . .
 ARG APP=main
 ARG VITE_DJANGO_URL
 ARG VITE_FLASK_URL
+ARG VITE_ADMIN_URL
 
 # Las variables de entorno tienen prioridad sobre .env.main / .env.admin
 ENV VITE_APP=$APP \
     VITE_DJANGO_URL=$VITE_DJANGO_URL \
-    VITE_FLASK_URL=$VITE_FLASK_URL
+    VITE_FLASK_URL=$VITE_FLASK_URL \
+    VITE_ADMIN_URL=$VITE_ADMIN_URL
 
 RUN npx vite build --mode $APP --outDir dist
 
