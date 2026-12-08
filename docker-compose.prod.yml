@@ -1,0 +1,43 @@
+# =====================================================================
+#  Override de PRODUCCIÓN (se aplica encima de docker-compose.yml)
+#
+#  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+#  Requiere un archivo .env en la raíz con DOMAIN y CERTBOT_EMAIL.
+# =====================================================================
+
+services:
+  nginx:
+    ports:
+      - "443:443"                   # el 80 ya viene del archivo base
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./nginx/prod:/etc/nginx/templates:ro     # reemplaza la config local
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    # Recarga nginx cada 6 h para tomar certificados renovados.
+    # Se llama a /docker-entrypoint.sh para que procese los templates.
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["(while :; do sleep 6h; nginx -s reload; done) & exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    # Intenta renovar cada 12 h (solo renueva si faltan < 30 días)
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      args:
+        VITE_DJANGO_URL: https://backend.${DOMAIN}
+        VITE_FLASK_URL: https://servicios.${DOMAIN}
+
+  admin:
+    build:
+      args:
+        VITE_DJANGO_URL: https://backend.${DOMAIN}
+        VITE_FLASK_URL: https://servicios.${DOMAIN}

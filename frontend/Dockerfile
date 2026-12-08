@@ -1,4 +1,8 @@
-# Etapa 1: Compilar la aplicación React
+# Un solo Dockerfile para las dos apps:
+#   APP=main  -> dominio.com
+#   APP=admin -> admin.dominio.com
+
+# ---------- 1) Build con Vite ----------
 FROM node:20-alpine AS build
 WORKDIR /app
 
@@ -6,12 +10,20 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
 
-# Etapa 2: Servir los archivos estáticos con Nginx
-FROM nginx:alpine
-# Si usas Vite, la carpeta de salida suele ser /app/dist; si es Create React App, /app/build
+ARG APP=main
+ARG VITE_DJANGO_URL
+ARG VITE_FLASK_URL
+
+# Las variables de entorno tienen prioridad sobre .env.main / .env.admin
+ENV VITE_APP=$APP \
+    VITE_DJANGO_URL=$VITE_DJANGO_URL \
+    VITE_FLASK_URL=$VITE_FLASK_URL
+
+RUN npx vite build --mode $APP --outDir dist
+
+# ---------- 2) Servir con nginx ----------
+FROM nginx:1.27-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]

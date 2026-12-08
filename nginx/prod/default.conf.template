@@ -1,0 +1,173 @@
+# =====================================================================
+#  PROXY DE PRODUCCIÓN — HTTPS con un subdominio por cada parte
+#
+#    https://${DOMAIN}             -> React (roles normales)
+#    https://admin.${DOMAIN}       -> React (panel de administración)
+#    https://backend.${DOMAIN}     -> Django
+#    https://servicios.${DOMAIN}   -> Flask
+#
+#  La imagen oficial de nginx reemplaza ${DOMAIN} al arrancar
+#  (/etc/nginx/templates/*.template -> /etc/nginx/conf.d/*.conf).
+#  Solo se reemplazan variables de entorno definidas, así que
+#  $host, $remote_addr, etc. quedan intactas.
+# =====================================================================
+
+# ---------- Certificado (uno solo para los 4 subdominios) ----------
+ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+include /etc/nginx/snippets/ssl-params.conf;
+
+# ---------- Ajustes generales ----------
+client_max_body_size 10m;
+server_tokens off;
+
+gzip on;
+gzip_proxied any;
+gzip_comp_level 5;
+gzip_min_length 1024;
+gzip_types application/json text/plain text/css application/javascript;
+
+# Límites de peticiones por IP (protege login y API de abusos)
+limit_req_zone $binary_remote_addr zone=auth_limit:10m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=api_limit:10m  rate=30r/s;
+limit_req_status 429;
+
+# WebSockets cuando hay Upgrade, keepalive cuando no
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      '';
+}
+
+# ---------- Contenedores (nombres de servicio en docker-compose) ----------
+upstream frontend_app { server frontend:80;  keepalive 8;  }
+upstream admin_app    { server admin:80;     keepalive 8;  }
+upstream django_api   { server django:8000;  keepalive 16; }
+upstream flask_api    { server flask:5000;   keepalive 16; }
+
+# =====================================================================
+#  HTTP (puerto 80): solo validación de Let's Encrypt + redirección a HTTPS
+# =====================================================================
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN} admin.${DOMAIN} backend.${DOMAIN} servicios.${DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# Cualquier otro host (IP directa, dominios ajenos): cerrar la conexión
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 444;
+}
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    http2 on;
+    server_name _;
+    return 444;
+}
+
+# =====================================================================
+#  dominio.com — React (roles normales)
+# =====================================================================
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # dominio.com/admin -> admin.dominio.com
+    location ~ ^/admin(/|$) {
+        return 301 https://admin.${DOMAIN}/;
+    }
+
+    location / {
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_pass http://frontend_app;
+    }
+}
+
+# =====================================================================
+#  admin.dominio.com — React (panel de administración)
+# =====================================================================
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name admin.${DOMAIN};
+
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Robots-Tag "noindex, nofollow" always;   # que Google no indexe el panel
+
+    location / {
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_pass http://admin_app;
+    }
+}
+
+# =====================================================================
+#  backend.dominio.com — Django
+# =====================================================================
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name backend.${DOMAIN};
+
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # Login, registro, OAuth (GitHub / Google): límite estricto contra fuerza bruta.
+    # Ajusta la ruta si tus endpoints de auth tienen otro prefijo.
+    location /api/auth/ {
+        limit_req zone=auth_limit burst=5 nodelay;
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_pass http://django_api;
+    }
+
+    # Archivos estáticos de Django (collectstatic -> volumen compartido)
+    location /static/ {
+        alias /var/www/django-static/;
+        expires 7d;
+        access_log off;
+    }
+
+    location / {
+        limit_req zone=api_limit burst=60 nodelay;
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_pass http://django_api;
+    }
+}
+
+# =====================================================================
+#  servicios.dominio.com — Flask
+# =====================================================================
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name servicios.${DOMAIN};
+
+    include /etc/nginx/snippets/security-headers.conf;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    location / {
+        limit_req zone=api_limit burst=60 nodelay;
+        include /etc/nginx/snippets/proxy.conf;
+        proxy_pass http://flask_api;
+    }
+}
