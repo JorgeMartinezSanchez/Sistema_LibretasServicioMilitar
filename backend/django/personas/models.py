@@ -1,6 +1,6 @@
 from django.db import models
 
-class Premilitar(models.Model):
+class Civiles(models.Model):
     primer_nombre = models.CharField(max_length=50)
     segundo_nombre = models.CharField(max_length=50)
     apellido_paterno = models.CharField(max_length=50)
