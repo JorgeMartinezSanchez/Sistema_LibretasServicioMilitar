@@ -1,0 +1,46 @@
+# Backend Django (backend.dominio.com)
+
+## Correr en local
+
+```bash
+cd backend/django
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py crear_usuarios_demo     # admin@ / supervisor@ / registrador@servicio-militar.bo
+python manage.py runserver 8000
+python manage.py test                    # tests
+```
+
+Para que el frontend use este backend, crea `frontend/.env.local` con
+`VITE_USE_MOCKS=false` y levanta `npm run dev` y `npm run dev:admin`: Vite
+reenvía `/api` a `localhost:8000`.
+
+## Qué hay
+
+- `usuarios`: `Usuario` propio (`AUTH_USER_MODEL`), se entra con **correo**
+  (`USERNAME_FIELD = "email"`) y tiene `role`.
+  - Reglas de negocio en `usuarios/reglas.py` (RN-U1…RN-U4) con tests.
+  - JWT en cookie httpOnly `access` (`usuarios/authentication.py`); con cookie
+    se exige CSRF (`X-CSRFToken`).
+- Endpoints: `GET /api/auth/csrf/`, `POST /api/auth/login/`,
+  `POST /api/auth/logout/`, `GET /api/auth/me/`, `GET|POST /api/users/`,
+  `GET|PATCH /api/users/:id/`. Contrato completo en `frontend/docs/admin-panel.md`.
+
+## Variables de entorno
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | clave insegura de desarrollo | obligatorio en producción |
+| `DJANGO_DEBUG` | `true` | `false` en producción (cookies `Secure`) |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,django` | `backend.dominio.com` |
+| `JWT_SIGNING_KEY` | `DJANGO_SECRET_KEY` | la misma en Flask para validar el token |
+| `JWT_ACCESS_HOURS` | `8` | duración de la sesión |
+| `JWT_COOKIE_DOMAIN` | (vacío) | `.dominio.com` en producción |
+| `DJANGO_CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:5174` | `https://dominio.com,https://admin.dominio.com` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | igual que CORS | igual que CORS |
+
+## Pendiente
+
+Métricas (`/api/metrics/summary/`) y auditoría (`/api/audit/`), login con
+GitHub/Google, PostgreSQL y el `Dockerfile` (está vacío).

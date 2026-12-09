@@ -109,6 +109,8 @@ function validateUser(body, { partial = false, excludeId = null } = {}) {
       errors.email = ["Ya existe un usuario con ese correo."];
   }
   if ((!partial || "role" in body) && !ROLES.includes(body.role)) errors.role = ["Rol inválido."];
+  if (body.password !== undefined && String(body.password).length < 8)
+    errors.password = ["La contraseña debe tener al menos 8 caracteres."];
   if (Object.keys(errors).length) fail(400, errors);
 }
 
@@ -180,6 +182,7 @@ const routes = [
         last_login: null,
       };
       users.unshift(user);
+      if (body.password) DEMO_PASSWORDS[user.email] = body.password; // así puede iniciar sesión en el mock
       addAudit(actor, "CREATE", "Usuario", user.id, `Usuario ${user.username} creado con rol ${user.role}`);
       return user;
     },
