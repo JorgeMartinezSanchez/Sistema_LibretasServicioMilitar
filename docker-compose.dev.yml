@@ -6,6 +6,7 @@ services:
   db:
     image: postgres:17-alpine
     environment:
+      POSTGRES_HOST: db
       POSTGRES_DB: libretas_octavadivision
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
