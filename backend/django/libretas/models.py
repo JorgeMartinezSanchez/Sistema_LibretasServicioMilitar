@@ -32,3 +32,8 @@ class Libreta(models.Model):
     )
 
     grupo = models.CharField(max_length=5)
+
+    class Meta:
+        db_table = 'content"."libreta' # "restaurantes"
+        verbose_name = "Libreta"
+        verbose_name_plural = "Libretas"

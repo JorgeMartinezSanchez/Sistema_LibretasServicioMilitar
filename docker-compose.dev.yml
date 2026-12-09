@@ -16,10 +16,6 @@ services:
       - ./database/data.sql:/docker-entrypoint-initdb.d/02-data.sql
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      # -h 127.0.0.1 obliga a probar por TCP. Sin eso pg_isready usa el socket
-      # local y da "listo" mientras Postgres todavía carga schema.ddl/data.sql
-      # con un servidor temporal que luego se apaga (Django recibía
-      # "Connection refused" justo en ese reinicio).
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d libretas_octavadivision"]
       interval: 3s
       timeout: 3s

@@ -1,5 +1,6 @@
 services:
   nginx:
+    image: nginx:latest
     ports:
       - "443:443"
     environment:
