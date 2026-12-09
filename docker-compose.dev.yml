@@ -33,6 +33,10 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/libretas_octavadivision
       DJANGO_DEBUG: "true"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,django
+      POSTGRES_HOST: db
+      POSTGRES_DB: libretas_octavadivision
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
       - "8000:8000"
     volumes:
