@@ -21,3 +21,6 @@ with connection.cursor() as c:
     for row in c.fetchall():
         print(row)
 "
+
+echo "==> Inicializando datos de prueba..."
+python manage.py shell < initialize_test_data.py

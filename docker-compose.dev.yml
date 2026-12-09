@@ -12,7 +12,6 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./database/data.sql:/docker-entrypoint-initdb.d/data.sql
       - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d libretas_octavadivision"]
