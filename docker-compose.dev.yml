@@ -16,13 +16,19 @@ services:
       - ./database/data.sql:/docker-entrypoint-initdb.d/02-data.sql
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d libretas_octavadivision"]
+      # -h 127.0.0.1 obliga a probar por TCP. Sin eso pg_isready usa el socket
+      # local y da "listo" mientras Postgres todavía carga schema.ddl/data.sql
+      # con un servidor temporal que luego se apaga (Django recibía
+      # "Connection refused" justo en ese reinicio).
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d libretas_octavadivision"]
       interval: 3s
       timeout: 3s
       retries: 20
+      start_period: 120s   # primera vez: la carga de 100k filas puede tardar
 
   django:
     build: ./backend/django
+    restart: on-failure   # si la BD se reinicia, Django vuelve a intentar
     command: >
       sh -c "python manage.py migrate &&
              python manage.py crear_usuarios_demo &&
@@ -42,6 +48,7 @@ services:
 
   flask:
     build: ./backend/flask
+    restart: on-failure
     command: flask --app main run --host 0.0.0.0 --port 5000 --debug
     environment:
       <<: *jwt
