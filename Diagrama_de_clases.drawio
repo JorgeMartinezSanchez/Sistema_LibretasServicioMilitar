@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Page-1" id="9BiplQlR6goLWHHPDiE-">
-    <mxGraphModel dx="4044" dy="3825" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1559" dy="2151" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -78,22 +78,22 @@
         <mxCell id="OtXBYw19yCf-lbY6tSkh-35" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="&lt;div&gt;+ Libreta: Libreta&lt;/div&gt;" vertex="1">
           <mxGeometry height="26" width="270" y="26" as="geometry" />
         </mxCell>
-        <mxCell id="OtXBYw19yCf-lbY6tSkh-36" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="&lt;div&gt;+ Fecha_Inicial: Date&lt;/div&gt;" vertex="1">
+        <mxCell id="Kf6EmYa1w2ctPNxFWuIG-1" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="&lt;div&gt;+ Id_Premilitar: UUID&lt;/div&gt;" vertex="1">
           <mxGeometry height="26" width="270" y="52" as="geometry" />
         </mxCell>
-        <mxCell id="OtXBYw19yCf-lbY6tSkh-37" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="+ Nombre_Completo: string" vertex="1">
+        <mxCell id="Kf6EmYa1w2ctPNxFWuIG-2" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="&lt;div&gt;+ Id_Responsable: UUID&lt;/div&gt;" vertex="1">
           <mxGeometry height="26" width="270" y="78" as="geometry" />
         </mxCell>
-        <mxCell id="OtXBYw19yCf-lbY6tSkh-38" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="+ Tipo_Libreta: TipoLibreta" vertex="1">
+        <mxCell id="OtXBYw19yCf-lbY6tSkh-36" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="&lt;div&gt;+ Fecha_Inicial: Date&lt;/div&gt;" vertex="1">
           <mxGeometry height="26" width="270" y="104" as="geometry" />
         </mxCell>
-        <mxCell id="OtXBYw19yCf-lbY6tSkh-39" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="+ Numero_Libreta: string" vertex="1">
+        <mxCell id="OtXBYw19yCf-lbY6tSkh-38" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="+ Tipo_Libreta: TipoLibreta" vertex="1">
           <mxGeometry height="26" width="270" y="130" as="geometry" />
         </mxCell>
-        <mxCell id="OtXBYw19yCf-lbY6tSkh-40" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="&lt;div&gt;+ State: LibretaState&lt;/div&gt;" vertex="1">
+        <mxCell id="OtXBYw19yCf-lbY6tSkh-39" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="+ Numero_Libreta: string" vertex="1">
           <mxGeometry height="26" width="270" y="156" as="geometry" />
         </mxCell>
-        <mxCell id="OtXBYw19yCf-lbY6tSkh-41" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="+ Responsable: string" vertex="1">
+        <mxCell id="OtXBYw19yCf-lbY6tSkh-40" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="&lt;div&gt;+ State: LibretaState&lt;/div&gt;" vertex="1">
           <mxGeometry height="26" width="270" y="182" as="geometry" />
         </mxCell>
         <mxCell id="OtXBYw19yCf-lbY6tSkh-42" parent="OtXBYw19yCf-lbY6tSkh-34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=13;fontColor=#1B1F24;" value="+ Grupo: string" vertex="1">
