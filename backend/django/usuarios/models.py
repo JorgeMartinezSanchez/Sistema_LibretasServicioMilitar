@@ -28,10 +28,6 @@ class Usuario(AbstractUser):
     tanto en la app principal como en el panel de administración.
     """
 
-    militar = models.ForeignKey(
-        Militar,
-        on_delete=models.CASCADE
-    )
     email = models.EmailField("correo electrónico", unique=True)
     role = models.CharField("rol", max_length=20, choices=Rol.choices, default=Rol.REGISTRADOR)
 
