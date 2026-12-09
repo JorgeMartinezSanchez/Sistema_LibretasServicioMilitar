@@ -88,3 +88,6 @@ services:
     depends_on:
       - django
       - flask
+
+volumes:
+  pgdata:
