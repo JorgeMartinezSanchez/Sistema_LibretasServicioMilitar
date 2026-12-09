@@ -17,6 +17,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      // En Docker sobre Windows/macOS los cambios de archivos montados no
+      // siempre llegan al contenedor: DEV_USE_POLLING=true los revisa cada 300 ms.
+      watch: env.DEV_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
       // Con VITE_USE_MOCKS=false y sin VITE_DJANGO_URL, el frontend llama a /api
       // en su mismo origen y Vite lo reenvía a Django: así no hacen falta CORS
       // y la cookie del JWT queda en el dominio del frontend.

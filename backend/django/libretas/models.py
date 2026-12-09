@@ -1,12 +1,12 @@
 from django.db import models
-from personas.models import Premilitar, Militar
+from personas.models import Civiles, Militar
 
 class Libreta(models.Model):
     
     fecha_inicio = models.DateField(auto_now_add=True)
 
     premilitar = models.ForeignKey(
-        Premilitar,
+        Civiles,
         on_delete=models.CASCADE
     )
 
