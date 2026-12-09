@@ -1,18 +1,3 @@
-# =====================================================================
-#  Entorno de DESARROLLO (sin nginx), con recarga automática.
-#
-#  docker compose -f docker-compose.dev.yml up --build
-#
-#    http://localhost:5173  app principal (React)
-#    http://localhost:5174  panel de administración (React)
-#    http://localhost:8000  Django (API)
-#    http://localhost:5000  Flask (servicios, Swagger en /apidocs)
-#    localhost:5432         PostgreSQL (postgres / postgres, base "libretas")
-#
-#  Si cambia package.json o requirements.txt:
-#    docker compose -f docker-compose.dev.yml up --build -V
-# =====================================================================
-
 x-jwt: &jwt
   # Misma clave en Django y Flask para que ambos validen el mismo token.
   JWT_SIGNING_KEY: dev-jwt-clave-compartida-no-usar-en-produccion
@@ -21,30 +6,30 @@ services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: libretas
+      POSTGRES_DB: libretas_octavadivision
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
       - "5432:5432"
     volumes:
+      - ./database/schema.ddl:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/data.sql:/docker-entrypoint-initdb.d/02-data.sql
       - pgdata:/var/lib/postgresql/data
-      - ./database:/database:ro        # para cargar schema.ddl / data.sql con psql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d libretas"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d libretas_octavadivision"]
       interval: 3s
       timeout: 3s
       retries: 20
 
   django:
     build: ./backend/django
-    # Aplica migraciones, crea los usuarios demo y arranca con recarga automática.
     command: >
       sh -c "python manage.py migrate &&
              python manage.py crear_usuarios_demo &&
              python manage.py runserver 0.0.0.0:8000"
     environment:
       <<: *jwt
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/libretas
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/libretas_octavadivision
       DJANGO_DEBUG: "true"
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,django
     ports:
@@ -75,9 +60,8 @@ services:
       target: dev
     command: npx vite --host 0.0.0.0 --port 5173 --strictPort
     environment: &vite-env
-      VITE_USE_MOCKS: "false"                    # usa Django de verdad
+      VITE_USE_MOCKS: "false"
       VITE_ADMIN_URL: http://localhost:5174
-      # El proxy de Vite corre dentro del contenedor: apunta a los servicios por nombre.
       DEV_DJANGO_TARGET: http://django:8000
       DEV_FLASK_TARGET: http://flask:5000
       DEV_USE_POLLING: "true"
@@ -85,7 +69,7 @@ services:
       - "5173:5173"
     volumes:
       - ./frontend:/app
-      - /app/node_modules                        # usa los node_modules de la imagen, no los del host
+      - /app/node_modules
     depends_on:
       - django
       - flask
@@ -104,6 +88,3 @@ services:
     depends_on:
       - django
       - flask
-
-volumes:
-  pgdata:
