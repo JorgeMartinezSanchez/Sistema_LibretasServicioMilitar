@@ -6,7 +6,7 @@ try:
 
     with connection.cursor() as c:
         # Verificar si hay datos en la tabla (no si existe)
-        c.execute("SELECT COUNT(*) FROM content.restaurantes;")
+        c.execute("SELECT COUNT(*) FROM content.libreta;")
         if c.fetchone()[0] > 0:
             print("La tabla ya tiene datos, se omite la carga.")
         else:
