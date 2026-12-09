@@ -1,5 +1,14 @@
 # Backend Django (backend.dominio.com)
 
+## Correr con Docker (todo el entorno)
+
+```bash
+docker compose -f docker-compose.dev.yml up --build   # desde la raíz del repo
+```
+
+Levanta PostgreSQL, Django (:8000), Flask (:5000) y las dos apps React
+(:5173 y :5174) con recarga automática; ver comentarios en `docker-compose.dev.yml`.
+
 ## Correr en local
 
 ```bash
@@ -31,6 +40,7 @@ reenvía `/api` a `localhost:8000`.
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
+| `DATABASE_URL` | (vacío = SQLite) | `postgresql://postgres:postgres@db:5432/libretas` en Docker |
 | `DJANGO_SECRET_KEY` | clave insegura de desarrollo | obligatorio en producción |
 | `DJANGO_DEBUG` | `true` | `false` en producción (cookies `Secure`) |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,django` | `backend.dominio.com` |
@@ -43,4 +53,4 @@ reenvía `/api` a `localhost:8000`.
 ## Pendiente
 
 Métricas (`/api/metrics/summary/`) y auditoría (`/api/audit/`), login con
-GitHub/Google, PostgreSQL y el `Dockerfile` (está vacío).
+GitHub/Google.
