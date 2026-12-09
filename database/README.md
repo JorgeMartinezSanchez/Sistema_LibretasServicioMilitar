@@ -3,10 +3,19 @@
 | Archivo | Qué es |
 |---|---|
 | `schema.ddl` | Esquema PostgreSQL `content` (civiles, militar, libreta) |
-| `generar_datos.py` | Genera el SQL de carga masiva (COPY), semilla fija, solo biblioteca estándar |
+| `data.sql` | Datos ya generados: 100 000 filas por tabla (salida de `generar_datos.py`) |
+| `generar_datos.py` | Genera `data.sql` (carga masiva con COPY), semilla fija, solo biblioteca estándar |
 | `cargar_datos.sh` | Un solo comando: crea el esquema si falta y carga los datos |
 
 ## Cargar los datos (requisito 5 y 9)
+
+Con el `data.sql` ya generado (solo hace falta `psql`):
+
+```bash
+psql "$DATABASE_URL" -f database/schema.ddl -f database/data.sql
+```
+
+O generándolo en el momento:
 
 ```bash
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/libretas ./database/cargar_datos.sh
@@ -20,7 +29,8 @@ Sin el envoltorio (por ejemplo en Windows, o dentro del contenedor):
 
 ```bash
 python database/generar_datos.py | psql "$DATABASE_URL"
-python database/generar_datos.py --filas 150000 -o /tmp/data.sql   # a un archivo
+python database/generar_datos.py -o database/data.sql              # regenerar data.sql
+python database/generar_datos.py --filas 150000 -o /tmp/data.sql   # más filas
 python database/generar_datos.py --destino django | psql "$DATABASE_URL"  # tablas de Django
 ```
 
