@@ -17,6 +17,7 @@ python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\act
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py crear_usuarios_demo     # admin@ / supervisor@ / registrador@servicio-militar.bo
+python manage.py generar_auditoria       # 100 000 eventos de auditoría de prueba (--cantidad N)
 python manage.py runserver 8000
 python manage.py test                    # tests
 ```
@@ -32,6 +33,15 @@ reenvía `/api` a `localhost:8000`.
   - Reglas de negocio en `usuarios/reglas.py` (RN-U1…RN-U4) con tests.
   - JWT en cookie httpOnly `access` (`usuarios/authentication.py`); con cookie
     se exige CSRF (`X-CSRFToken`).
+- `auditoria`: bitácora `EventoAuditoria` (quién, qué acción, sobre qué
+  objeto, cuándo, IP y antes/después en `cambios`). Es solo de escritura.
+  - Se registra solo: LOGIN (señal `user_logged_in`), LOGOUT, CREATE de usuario,
+    UPDATE y ROLE_CHANGE al editar usuarios. Para libretas, llamar a
+    `auditoria.servicio.registrar_cambio_estado_libreta(...)` al cambiar el estado.
+  - Toda escritura pasa por `auditoria/servicio.py`; reglas en
+    `auditoria/reglas.py` (RN-A1…RN-A7) con tests.
+  - `GET /api/audit/` (lista paginada con búsqueda, filtros y orden) y
+    `GET /api/metrics/summary/?days=7|30|90`, solo ADMIN y SUPERVISOR.
 - Endpoints: `GET /api/auth/csrf/`, `POST /api/auth/login/`,
   `POST /api/auth/logout/`, `GET /api/auth/me/`, `GET|POST /api/users/`,
   `GET|PATCH /api/users/:id/`. Contrato completo en `frontend/docs/admin-panel.md`.
@@ -52,5 +62,5 @@ reenvía `/api` a `localhost:8000`.
 
 ## Pendiente
 
-Métricas (`/api/metrics/summary/`) y auditoría (`/api/audit/`), login con
-GitHub/Google.
+Login con GitHub/Google. API de libretas (y llamar a la auditoría al cambiar
+de estado).

@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "usuarios",
     "personas",
     "libretas",
+    "auditoria",
 ]
 
 AUTH_USER_MODEL = "usuarios.Usuario"

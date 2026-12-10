@@ -42,6 +42,21 @@ class CookieJWTAuthentication(JWTAuthentication):
             raise exceptions.PermissionDenied(f"CSRF Failed: {reason}")
 
 
+def usuario_de_la_cookie(request):
+    """
+    Usuario del JWT de la cookie, o None si no hay cookie o ya no es válida.
+    Solo para saber quién cierra sesión (auditoría); no exige CSRF ni lanza errores.
+    """
+    raw_token = request.COOKIES.get(settings.JWT_COOKIE["NAME"])
+    if not raw_token:
+        return None
+    auth = JWTAuthentication()
+    try:
+        return auth.get_user(auth.get_validated_token(raw_token))
+    except Exception:
+        return None
+
+
 def set_jwt_cookie(response, user):
     token = AccessToken.for_user(user)
     token["role"] = user.role
