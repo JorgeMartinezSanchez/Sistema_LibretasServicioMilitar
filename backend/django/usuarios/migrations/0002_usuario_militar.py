@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('personas', '0003_alter_civiles_options_alter_militar_options_and_more'),
+        ('personas', '0001_initial'),
         ('usuarios', '0001_initial'),
     ]
 

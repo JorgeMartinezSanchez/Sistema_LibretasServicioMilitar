@@ -9,6 +9,19 @@ docker compose -f docker-compose.dev.yml up --build   # desde la raíz del repo
 Levanta PostgreSQL, Django (:8000), Flask (:5000) y las dos apps React
 (:5173 y :5174) con recarga automática; ver comentarios en `docker-compose.dev.yml`.
 
+Al arrancar, el contenedor de Django (`migracion.sh`) hace, en orden:
+`migrate` (crea `content.civiles`, `content.militar`, `content.libreta` y las
+tablas de Django en `public`), `cargar_datos` (carga `data.sql`, 100 000 filas
+por tabla, solo si `content.libreta` está vacía) y `crear_usuarios_demo`, y
+luego `runserver`.
+
+Las tablas del esquema `content` son de Django (migraciones de `personas` y
+`libretas`); no hay `schema.ddl`. El nombre de tabla sale de
+`personas/esquema.py`: en PostgreSQL `content"."civiles`, en SQLite
+`content_civiles` (para que los tests corran sin Docker). Si cambian las
+migraciones de esas apps, empezar de cero con
+`docker compose -f docker-compose.dev.yml down -v`.
+
 ## Correr en local
 
 ```bash
@@ -16,6 +29,7 @@ cd backend/django
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py cargar_datos            # solo con PostgreSQL: data.sql en content.*
 python manage.py crear_usuarios_demo     # admin@ / supervisor@ / registrador@servicio-militar.bo
 python manage.py generar_auditoria       # 100 000 eventos de auditoría de prueba (--cantidad N)
 python manage.py runserver 8000
