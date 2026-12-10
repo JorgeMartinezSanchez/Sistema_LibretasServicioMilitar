@@ -1,28 +1,18 @@
+#!/bin/sh
+# Entrypoint de la imagen de Django: prepara la base y luego ejecuta el CMD
+# (por defecto runserver; en docker-compose.dev.yml también runserver).
 set -e
 
 echo "==> Esperando a PostgreSQL en ${POSTGRES_HOST:-db}:5432..."
 python init_scripts/schema_conn_creation.py
 
-
-echo "==> Aplicando migraciones..."
-echo " Aplicando migraciones ..."
+echo "==> Aplicando migraciones (crea content.civiles/militar/libreta y las tablas de Django)..."
 python manage.py migrate --noinput
 
-echo "==> Verificando dónde quedaron las tablas..."
-python manage.py shell -c "
-from django.db import connection
-with connection.cursor() as c:
-    c.execute(\"\"\"
-        SELECT schemaname, tablename
-        FROM pg_tables
-        WHERE tablename IN ('libreta','civiles','militar')
-        ORDER BY schemaname, tablename;
-    \"\"\")
-    for row in c.fetchall():
-        print(row)
-"
+echo "==> Cargando datos de prueba (solo si content.libreta está vacía)..."
+python manage.py cargar_datos
 
-echo "==> Inicializando datos de prueba..."
-python manage.py shell < init_scripts/init_data.py
+echo "==> Usuarios demo..."
+python manage.py crear_usuarios_demo
 
 exec "$@"

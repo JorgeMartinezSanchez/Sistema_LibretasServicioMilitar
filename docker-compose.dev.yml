@@ -24,10 +24,9 @@ services:
   django:
     build: ./backend/django
     restart: on-failure   # si la BD se reinicia, Django vuelve a intentar
-    command: >
-      sh -c "python manage.py migrate &&
-             python manage.py crear_usuarios_demo &&
-             python manage.py runserver 0.0.0.0:8000"
+    # El entrypoint (migracion.sh) ya hace migrate + cargar_datos +
+    # crear_usuarios_demo antes de ejecutar este comando.
+    command: python manage.py runserver 0.0.0.0:8000
     environment:
       <<: *jwt
       DATABASE_URL: postgresql://postgres:postgres@db:5432/libretas_octavadivision
@@ -50,7 +49,7 @@ services:
     command: flask --app main run --host 0.0.0.0 --port 5000 --debug
     environment:
       <<: *jwt
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/libretas
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/libretas_octavadivision
     ports:
       - "5000:5000"
     volumes:

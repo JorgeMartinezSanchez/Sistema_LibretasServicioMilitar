@@ -3,6 +3,8 @@
 import django.db.models.deletion
 from django.db import migrations, models
 
+from personas.esquema import tabla_content
+
 
 class Migration(migrations.Migration):
 
@@ -55,9 +57,14 @@ class Migration(migrations.Migration):
                     "premilitar",
                     models.ForeignKey(
                         on_delete=django.db.models.deletion.CASCADE,
-                        to="personas.premilitar",
+                        to="personas.civiles",
                     ),
                 ),
             ],
+            options={
+                "verbose_name": "Libreta",
+                "verbose_name_plural": "Libretas",
+                "db_table": tabla_content("libreta"),
+            },
         ),
     ]

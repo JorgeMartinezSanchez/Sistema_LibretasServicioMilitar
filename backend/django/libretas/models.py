@@ -1,4 +1,5 @@
 from django.db import models
+from personas.esquema import tabla_content
 from personas.models import Civiles, Militar
 
 class Libreta(models.Model):
@@ -34,6 +35,6 @@ class Libreta(models.Model):
     grupo = models.CharField(max_length=5)
 
     class Meta:
-        db_table = 'content"."libreta' # "restaurantes"
+        db_table = tabla_content("libreta")
         verbose_name = "Libreta"
         verbose_name_plural = "Libretas"
