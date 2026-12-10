@@ -24,3 +24,5 @@ with connection.cursor() as c:
 
 echo "==> Inicializando datos de prueba..."
 python manage.py shell < init_scripts/init_data.py
+
+exec "$@"

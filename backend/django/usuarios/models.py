@@ -30,6 +30,13 @@ class Usuario(AbstractUser):
     email = models.EmailField("correo electrónico", unique=True)
     role = models.CharField("rol", max_length=20, choices=Rol.choices, default=Rol.REGISTRADOR)
 
+    militar = models.OneToOneField(
+        "personas.Militar",
+        on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name="usuario",
+    )
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["username"]
 
