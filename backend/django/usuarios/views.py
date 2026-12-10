@@ -1,4 +1,5 @@
 from django.contrib.auth import user_logged_in
+from django.db import transaction
 from django.db.models import Value
 from django.db.models.functions import Concat
 from django.utils.decorators import method_decorator
@@ -9,7 +10,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .authentication import delete_jwt_cookie, set_jwt_cookie
+from auditoria.servicio import registrar_creacion_usuario, registrar_edicion_usuario, registrar_logout
+
+from .authentication import delete_jwt_cookie, set_jwt_cookie, usuario_de_la_cookie
 from .filters import UsuarioFilter
 from .models import Usuario
 from .permissions import EsAdmin
@@ -38,7 +41,8 @@ class LoginView(APIView):
         serializer = LoginSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         user = serializer.validated_data["user"]
-        user_logged_in.send(sender=user.__class__, request=request, user=user)  # actualiza last_login
+        # Actualiza last_login y registra el LOGIN en auditoría (auditoria/signals.py).
+        user_logged_in.send(sender=user.__class__, request=request, user=user)
         response = Response({"user": UsuarioSerializer(user).data})
         return set_jwt_cookie(response, user)
 
@@ -50,6 +54,9 @@ class LogoutView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        usuario = usuario_de_la_cookie(request)
+        if usuario is not None:
+            registrar_logout(usuario, request=request)
         return delete_jwt_cookie(Response(status=status.HTTP_204_NO_CONTENT))
 
 
@@ -98,8 +105,18 @@ class UsuarioViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.Retr
             request.query_params._mutable = False
         return super().list(request, *args, **kwargs)
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
+        registrar_creacion_usuario(request.user, user, request=request)
         return Response(UsuarioSerializer(user).data, status=status.HTTP_201_CREATED)
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        campos = [c for c in serializer.validated_data]
+        antes = {c: getattr(serializer.instance, c) for c in campos}
+        user = serializer.save()
+        despues = {c: getattr(user, c) for c in campos}
+        registrar_edicion_usuario(self.request.user, user, antes, despues, request=self.request)
