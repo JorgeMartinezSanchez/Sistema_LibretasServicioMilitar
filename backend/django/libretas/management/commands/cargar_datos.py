@@ -9,6 +9,12 @@ psycopg `cursor.copy()`. Así el contenedor de Django no necesita psql.
 
 Si content.libreta ya tiene filas no hace nada (salvo --forzar), para que
 reiniciar el contenedor no vuelva a cargar todo.
+
+El TRUNCATE ... CASCADE de data.sql no se ejecuta tal cual: el CASCADE
+también vaciaría usuarios_usuario (FK a content.militar) y con él todas las
+cuentas. En su lugar se desvinculan los usuarios (militar_id = NULL), se
+borran las tres tablas y se reinician sus secuencias; luego `crear_usuarios`
+vuelve a vincular las cuentas.
 """
 from pathlib import Path
 
@@ -17,6 +23,17 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 
 from libretas.models import Libreta
+from personas.models import Civiles, Militar
+from usuarios.models import Usuario
+
+
+def vaciar_content(cur):
+    """Equivale al TRUNCATE de data.sql pero sin borrar usuarios."""
+    Usuario.objects.filter(militar__isnull=False).update(militar=None)
+    for modelo in (Libreta, Civiles, Militar):
+        tabla = connection.ops.quote_name(modelo._meta.db_table)
+        cur.execute(f"DELETE FROM {tabla}")
+        cur.execute(f"SELECT setval(pg_get_serial_sequence('{tabla}', 'id'), 1, false)")
 
 
 def leer_bloques(ruta):
@@ -77,6 +94,13 @@ class Command(BaseCommand):
                     texto = bloque[1]
                     for palabra in ("BEGIN;", "COMMIT;"):
                         texto = "\n".join(l for l in texto.splitlines() if l.strip().upper() != palabra)
+                    lineas = []
+                    for l in texto.splitlines():
+                        if l.strip().upper().startswith("TRUNCATE "):
+                            vaciar_content(cur)
+                        else:
+                            lineas.append(l)
+                    texto = "\n".join(lineas)
                     if texto.strip():
                         cur.execute(texto)
         self.stdout.write(self.style.SUCCESS("Datos de prueba cargados."))

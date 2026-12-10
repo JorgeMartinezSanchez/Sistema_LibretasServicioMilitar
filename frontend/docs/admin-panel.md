@@ -36,7 +36,7 @@ orden "en servidor", permisos por rol, errores de validación y latencia.
 - `VITE_MOCK_ERROR_RATE=0.3` hace fallar el 30 % de las peticiones, para probar los estados de error y el botón "Reintentar".
 - Se carga con `import()` dinámico: no entra en el bundle si el mock está apagado.
 
-Usuarios demo (se entra con **correo** y contraseña):
+Usuarios del mock, solo sin backend (se entra con **correo** y contraseña). Con Django real las cuentas son otras: ver la tabla "Cuentas iniciales" en `backend/django/README.md`.
 
 | Correo | Contraseña | Rol |
 |---|---|---|

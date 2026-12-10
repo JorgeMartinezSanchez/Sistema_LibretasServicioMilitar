@@ -25,7 +25,7 @@ services:
     build: ./backend/django
     restart: on-failure   # si la BD se reinicia, Django vuelve a intentar
     # El entrypoint (migracion.sh) ya hace migrate + cargar_datos +
-    # crear_usuarios_demo antes de ejecutar este comando.
+    # crear_usuarios antes de ejecutar este comando.
     command: python manage.py runserver 0.0.0.0:8000
     environment:
       <<: *jwt

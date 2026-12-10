@@ -12,7 +12,7 @@ python manage.py migrate --noinput
 echo "==> Cargando datos de prueba (solo si content.libreta está vacía)..."
 python manage.py cargar_datos
 
-echo "==> Usuarios demo..."
-python manage.py crear_usuarios_demo
+echo "==> Cuentas iniciales (una por rol, vinculadas a content.militar)..."
+python manage.py crear_usuarios
 
 exec "$@"

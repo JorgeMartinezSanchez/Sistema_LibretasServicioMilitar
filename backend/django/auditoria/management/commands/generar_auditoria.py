@@ -34,7 +34,7 @@ class Command(BaseCommand):
     def handle(self, *args, cantidad, dias, semilla, borrar, **options):
         usuarios = list(get_user_model().objects.values_list("id", "username")[:500])
         if not usuarios:
-            raise CommandError("No hay usuarios. Corre antes: python manage.py crear_usuarios_demo")
+            raise CommandError("No hay usuarios. Corre antes: python manage.py crear_usuarios")
         if borrar:
             # QuerySet.delete() no pasa por EventoAuditoria.delete(): solo para datos de prueba.
             EventoAuditoria.objects.all()._raw_delete(EventoAuditoria.objects.db)
