@@ -2,7 +2,7 @@ from django.db import models
 
 from personas.esquema import tabla_content
 
-class Civiles(models.Model):
+class Solicitante(models.Model):
     primer_nombre = models.CharField(max_length=50)
     segundo_nombre = models.CharField(max_length=50)
     apellido_paterno = models.CharField(max_length=50)
@@ -13,9 +13,9 @@ class Civiles(models.Model):
     peso = models.FloatField()
 
     class Meta:
-        db_table = tabla_content("civiles")
-        verbose_name = "Civil"
-        verbose_name_plural = "Civiles"
+        db_table = tabla_content("solicitante")
+        verbose_name = "Solicitante"
+        verbose_name_plural = "Solicitantes"
 
 class Militar(models.Model):
     primer_nombre = models.CharField(max_length=50)

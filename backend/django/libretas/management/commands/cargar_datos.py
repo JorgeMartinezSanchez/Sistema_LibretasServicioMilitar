@@ -23,14 +23,14 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 
 from libretas.models import Libreta
-from personas.models import Civiles, Militar
+from personas.models import Solicitante, Militar
 from usuarios.models import Usuario
 
 
 def vaciar_content(cur):
     """Equivale al TRUNCATE de data.sql pero sin borrar usuarios."""
     Usuario.objects.filter(militar__isnull=False).update(militar=None)
-    for modelo in (Libreta, Civiles, Militar):
+    for modelo in (Libreta, Solicitante, Militar):
         tabla = connection.ops.quote_name(modelo._meta.db_table)
         cur.execute(f"DELETE FROM {tabla}")
         cur.execute(f"SELECT setval(pg_get_serial_sequence('{tabla}', 'id'), 1, false)")
@@ -65,7 +65,7 @@ def leer_bloques(ruta):
 
 
 class Command(BaseCommand):
-    help = "Carga data.sql en content.civiles/militar/libreta si están vacías."
+    help = "Carga data.sql en content.solicitantes/militar/libreta si están vacías."
 
     def add_arguments(self, parser):
         parser.add_argument("--archivo", default=str(Path(settings.BASE_DIR) / "data.sql"))
