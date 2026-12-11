@@ -1,3 +1,6 @@
 .github/
 __pycache__/
 *.png
+.env
+.vscode
+install-arch.sh

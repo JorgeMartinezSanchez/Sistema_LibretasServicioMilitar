@@ -1,42 +1,35 @@
-x-jwt: &jwt
-  # Misma clave en Django y Flask para que ambos validen el mismo token.
-  JWT_SIGNING_KEY: dev-jwt-clave-compartida-no-usar-en-produccion
-
 services:
   db:
     image: postgres:17-alpine
     environment:
-      POSTGRES_HOST: db
-      POSTGRES_DB: libretas_octavadivision
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d libretas_octavadivision"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 3s
       timeout: 3s
       retries: 20
-      start_period: 120s   # primera vez: la carga de 100k filas puede tardar
+      start_period: 120s
 
   django:
     build: ./backend/django
-    restart: on-failure   # si la BD se reinicia, Django vuelve a intentar
-    # El entrypoint (migracion.sh) ya hace migrate + cargar_datos +
-    # crear_usuarios antes de ejecutar este comando.
+    restart: on-failure
     command: python manage.py runserver 0.0.0.0:8000
     environment:
-      <<: *jwt
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/libretas_octavadivision
-      DJANGO_DEBUG: "true"
-      POSTGRES_HOST: db
-      POSTGRES_DB: libretas_octavadivision
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      DJANGO_DEBUG: ${DJANGO_DEBUG}
+      POSTGRES_HOST: ${POSTGRES_HOST}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "8000:8000"
+      - "${DJANGO_PORT}:8000"
     volumes:
       - ./backend/django:/app
     depends_on:
@@ -48,10 +41,10 @@ services:
     restart: on-failure
     command: flask --app main run --host 0.0.0.0 --port 5000 --debug
     environment:
-      <<: *jwt
-      DATABASE_URL: postgresql://postgres:postgres@db:5432/libretas_octavadivision
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     ports:
-      - "5000:5000"
+      - "${FLASK_PORT}:5000"
     volumes:
       - ./backend/flask:/app
     depends_on:
@@ -64,13 +57,13 @@ services:
       target: dev
     command: npx vite --host 0.0.0.0 --port 5173 --strictPort
     environment: &vite-env
-      VITE_USE_MOCKS: "false"
-      VITE_ADMIN_URL: http://localhost:5174
-      DEV_DJANGO_TARGET: http://django:8000
-      DEV_FLASK_TARGET: http://flask:5000
-      DEV_USE_POLLING: "true"
+      VITE_USE_MOCKS: ${VITE_USE_MOCKS}
+      VITE_ADMIN_URL: ${VITE_ADMIN_URL}
+      DEV_DJANGO_TARGET: ${DEV_DJANGO_TARGET}
+      DEV_FLASK_TARGET: ${DEV_FLASK_TARGET}
+      DEV_USE_POLLING: ${DEV_USE_POLLING}
     ports:
-      - "5173:5173"
+      - "${FRONTEND_PORT}:5173"
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -85,7 +78,7 @@ services:
     command: npx vite --mode admin --host 0.0.0.0 --port 5174 --strictPort
     environment: *vite-env
     ports:
-      - "5174:5174"
+      - "${ADMIN_PORT}:5174"
     volumes:
       - ./frontend:/app
       - /app/node_modules
