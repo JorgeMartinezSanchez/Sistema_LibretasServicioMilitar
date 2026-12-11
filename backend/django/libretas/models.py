@@ -26,6 +26,8 @@ class Libreta(models.Model):
     
     fecha_de_estado = models.DateField(default=timezone.localdate)
 
+    numero = models.CharField(max_length=5)
+
     solicitante = models.ForeignKey(
         Solicitante,
         on_delete=models.CASCADE
