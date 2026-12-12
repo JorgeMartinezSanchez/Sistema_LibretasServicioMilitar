@@ -39,16 +39,7 @@ class Repository:
         self.session.add(entity)
         self.session.flush()  # envía el INSERT sin confirmar: asigna entity.id
         return entity
-
-    def update(self, entity, **campos):
-        """Asigna los campos indicados y envía el UPDATE sin confirmar."""
-        for nombre, valor in campos.items():
-            if not hasattr(entity, nombre):
-                raise AttributeError(f"{self.model.__name__} no tiene el campo '{nombre}'.")
-            setattr(entity, nombre, valor)
-        self.session.flush()
-        return entity
-
+    
     def delete(self, entity):
         self.session.delete(entity)
         self.session.flush()

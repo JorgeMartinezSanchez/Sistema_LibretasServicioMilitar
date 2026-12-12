@@ -15,14 +15,13 @@ class TipoLibreta(models.Model):
 class Libreta(models.Model):
 
     class EstadoLibreta(models.TextChoices):
-        REGISTRADO = 'REG', 'REGISTRADO'
-        ENVIADO = 'ENV', 'ENVIADO'
-        RECIBIDO = 'REC', 'RECIBIDO'
-        DEVUELTO_CORRECCION = 'DEV', 'DEVUELTO PARA CORRECCIÓN'
-        ENTREGADO = 'ENT', 'ENTREGADO'
-        REVERTIDO = 'REV', 'REVERTIDO'
-        SOL_DESARCHIVO = 'SOL', 'SOLICITUD DE DESARCHIVO'
-        CONCLUIDO = 'CON', 'CONCLUIDO'
+        REGISTRADO = 'registrado'
+        ENVIADO = 'enviado'
+        RECIBIDO = 'recibido'
+        DEVUELTO_CORRECCION =  'devuelto_para_correccion'
+        ENTREGADO = 'entregado'
+        REVERTIDO = 'revertido'
+        POR_REVERTIR = 'por_revertir'
     
     fecha_de_estado = models.DateField(default=timezone.localdate)
 

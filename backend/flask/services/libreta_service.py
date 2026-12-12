@@ -1,12 +1,34 @@
 import logging
 from decimal import Decimal
 
-from ..dtos.libreta_dtos import ItemPedidosDTO_Input, ItemPedidosDTO_Output
+from ..dtos.libreta_dtos import LibretaDTO_Input, LibretaDTO_Output
 from ..errors import BusinessRuleError, NotFoundError
-from ..models import ItemPedido, Pedido, Plato
-from ..repositories.item_pedido import ItemPedidoRepository
-from ..repositories.pedido_repository import PedidoRepository
-from ..repositories.plato_repository import PlatoRepository
-from ..state.pedidos import estado_de
+from ..models import Libreta, Solicitante
+from ..repository import LibretaRepository
+from ..dtos.libreta_dtos import LibretaDTO_Output
+from .services import Services
 
 logger = logging.getLogger(__name__)
+
+class LibretaService(Services):
+    def __init__(self, libreta_repo: LibretaRepository):
+        super().__init__(libreta_repo)
+
+    def get_all_libretas(self) -> list[LibretaDTO_Output]:
+        try:
+            return [self._to_dto(e) for e in self.empleado_repo.getAll()]
+        finally:
+            self.repo.close()
+
+    @staticmethod
+    def _to_dto(l: Libreta, s: Solicitante, tipo_libreta_in: str) -> LibretaDTO_Output:
+        return LibretaDTO_Output(
+            id=l.id,
+            primer_nombre=s.primer_nombre,
+            segundo_nombre=s.segundo_nombre,
+            apellido_materno=s.apellido_materno,
+            apellido_paterno=s.apellido_paterno,
+            tipo_libreta=tipo_libreta_in,
+            estado=l.estado,
+            fecha_de_estado=l.fecha_de_estado
+        )

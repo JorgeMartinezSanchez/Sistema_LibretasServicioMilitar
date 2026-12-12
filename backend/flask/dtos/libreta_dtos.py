@@ -19,4 +19,4 @@ class LibretaDTO_Output:
     apellido_paterno: str
     tipo_libreta: str
     estado: str
-    fecha: date
+    fecha_de_estado: date

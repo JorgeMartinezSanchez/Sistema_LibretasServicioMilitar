@@ -5,14 +5,13 @@ from sqlalchemy import Column, Integer, Enum, create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 class EstadoLibreta(enum.Enum):
-    REGISTRADO = 'REG'
-    ENVIADO = 'ENV'
-    RECIBIDO = 'REC'
-    DEVUELTO_CORRECCION = 'DEV'
-    ENTREGADO = 'ENT'
-    REVERTIDO = 'REV'
-    SOL_DESARCHIVO = 'SOL'
-    CONCLUIDO = 'CON'
+    REGISTRADO = 'registrado'
+    ENVIADO = 'enviado'
+    RECIBIDO = 'recibido'
+    DEVUELTO_CORRECCION =  'devuelto_para_correccion'
+    ENTREGADO = 'entregado'
+    REVERTIDO = 'revertido'
+    POR_REVERTIR = 'por_revertir'
 
 class Solicitante(db.Model):
     __tablename__ = "solicitante"
@@ -56,7 +55,7 @@ class Libreta(db.Model):
         db.ForeignKey("content.tipo_libreta.id"),
         nullable=False,
     )
-    fecha = db.Column(db.Date, nullable=False)
+    fecha_de_estado = db.Column(db.Date, nullable=False)
     estado = db.Column(
         Enum(EstadoLibreta), 
         default=EstadoLibreta.REGISTRADO,
