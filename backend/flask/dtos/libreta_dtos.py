@@ -4,10 +4,7 @@ from ..models import EstadoLibreta
 
 @dataclass(frozen=True)
 class LibretaDTO_Input:
-    primer_nombre: str
-    segundo_nombre: str
-    apellido_materno: str
-    apellido_paterno: str
+    solicitante_id: int
     tipo_libreta: str
     grupo: str
 
@@ -20,4 +17,5 @@ class LibretaDTO_Output:
     apellido_paterno: str
     tipo_libreta: str
     estado: EstadoLibreta
+    grupo: str
     fecha_de_estado: date

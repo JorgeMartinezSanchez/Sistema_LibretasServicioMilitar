@@ -3,8 +3,8 @@ from decimal import Decimal
 
 from ..dtos.libreta_dtos import LibretaDTO_Input, LibretaDTO_Output
 from ..errors import BusinessRuleError, NotFoundError
-from ..models import Libreta, Solicitante
-from ..repository import LibretaRepository
+from ..models import Libreta, Militar, Solicitante
+from ..repository import Repository, LibretaRepository, MilitarRepository
 from ..dtos.libreta_dtos import LibretaDTO_Output
 from .services import Services
 from ..strategy.responsabilidad import Responsabilidad, ResponsabilidadRegistrador, ResponsabilidadRecepcionista, ResponsabilidadEntregador
@@ -12,8 +12,10 @@ from ..strategy.responsabilidad import Responsabilidad, ResponsabilidadRegistrad
 logger = logging.getLogger(__name__)
 
 class LibretaService(Services):
-    def __init__(self, libreta_repo: LibretaRepository):
+    def __init__(self, libreta_repo: LibretaRepository, militar_repo: MilitarRepository):
         super().__init__(libreta_repo)
+
+        self.militar_repo: Repository = militar_repo
 
         self.strategy: dict[str, Responsabilidad] = {
             "registrador": ResponsabilidadRegistrador(),
@@ -21,9 +23,10 @@ class LibretaService(Services):
             "entregador": ResponsabilidadEntregador()
         }
 
-    def get_libretas(self, user_role) -> list[LibretaDTO_Output]:
+    def get_libretas(self, user_role: str) -> list[LibretaDTO_Output]:
         try:
-            strategy = self.strategy.get(user_role)
+            strategy: Responsabilidad = self.strategy.get(user_role)
+
             if strategy is None:
                 raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
             return [self._to_dto(e) for e in self.repo.getAll(strategy)]
@@ -36,8 +39,15 @@ class LibretaService(Services):
         finally:
             self.repo.close()
 
+    def create_libreta(self, input_libreta: LibretaDTO_Input) -> LibretaDTO_Output:
+        try:
+            
+            new_libreta: Libreta = {
+                
+            }
+
     @staticmethod
-    def _to_dto(l: Libreta, s: Solicitante, tipo_libreta_in: str) -> LibretaDTO_Output:
+    def _to_dto(l: Libreta, s: Solicitante, m: Militar ,tipo_libreta_in: str) -> LibretaDTO_Output:
         return LibretaDTO_Output(
             id=l.id,
             primer_nombre=s.primer_nombre,

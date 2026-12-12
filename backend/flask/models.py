@@ -25,7 +25,9 @@ class Solicitante(db.Model):
     grupo_sanguineo = db.Column(db.String(7), nullable=False)
     estatura = db.Column(db.String(7), nullable=False)
     edad = db.Column(db.Integer, nullable=False)
-    peso = db.Column(db.String(7), nullable=False)
+    peso = db.Column(db.Float, nullable=False)
+
+    libreta = db.relationship("Libreta", back_populates="solicitante", uselist=False)
 
 class Militar(db.Model):
     __tablename__ = "militar"
@@ -37,6 +39,8 @@ class Militar(db.Model):
     apellido_paterno = db.Column(db.String(100), nullable=False)
     apellido_materno = db.Column(db.String(100), nullable=False)
     rango = db.Column(db.String(40), nullable=False)
+
+    libretas = db.relationship("Libreta", back_populates="militar")
 
 class TipoLibreta(db.Model):
     __tablename__ = "tipo_libreta"
@@ -50,9 +54,21 @@ class Libreta(db.Model):
     __table_args__ = {"schema": "content"}
 
     id = db.Column(db.Integer, primary_key=True)
+    solicitante_id = db.Column(
+        db.Integer,
+        db.ForeignKey("content.solicitante.id"),
+        nullable=False,
+        unique=True,
+    )
     tipo_libreta_id = db.Column(
         db.Integer,
         db.ForeignKey("content.tipo_libreta.id"),
+        nullable=False,
+    )
+    numero = db.Column(db.String(5), nullable=False, default="")
+    militar_id = db.Column(
+        db.Integer,
+        db.ForeignKey("content.militar.id"),
         nullable=False,
     )
     fecha_de_estado = db.Column(db.Date, nullable=False)
@@ -61,8 +77,11 @@ class Libreta(db.Model):
         default=EstadoLibreta.REGISTRADO,
         nullable=False
     )
+    grupo = db.Column(db.String(5), nullable=False)
 
     tipo_libreta = db.relationship("TipoLibreta", backref="libretas")
+    solicitante = db.relationship("Solicitante", back_populates="libreta")
+    militar = db.relationship("Militar", back_populates="libretas")
 
 """Usuarios de Django"""
 

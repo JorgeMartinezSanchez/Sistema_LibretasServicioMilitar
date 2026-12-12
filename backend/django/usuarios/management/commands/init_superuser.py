@@ -34,6 +34,9 @@ class Command(BaseCommand):
         existente = User.objects.filter(is_superuser=True).first()
         if existente:
             actualizados = []
+            if existente.militar_id != militar.pk:
+                existente.militar = militar
+                actualizados.append("militar")
             if not existente.first_name.strip():
                 existente.first_name = first_name
                 actualizados.append("first_name")

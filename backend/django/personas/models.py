@@ -3,12 +3,12 @@ from django.db import models
 from personas.esquema import tabla_content
 
 class Solicitante(models.Model):
-    primer_nombre = models.CharField(max_length=50)
-    segundo_nombre = models.CharField(max_length=50)
-    apellido_paterno = models.CharField(max_length=50)
-    apellido_materno = models.CharField(max_length=50)
-    grupo_sanguineo = models.CharField(max_length=5)
-    estatura = models.CharField(max_length=10)
+    primer_nombre = models.CharField(max_length=50, null=False, blank=False)
+    segundo_nombre = models.CharField(max_length=50, null=False, blank=True)
+    apellido_paterno = models.CharField(max_length=50, null=False, blank=False)
+    apellido_materno = models.CharField(max_length=50, null=False, blank=False)
+    grupo_sanguineo = models.CharField(max_length=5, null=False, blank=False)
+    estatura = models.CharField(max_length=10, null=False, blank=False)
     edad = models.IntegerField()
     peso = models.FloatField()
 
@@ -18,11 +18,11 @@ class Solicitante(models.Model):
         verbose_name_plural = "Solicitantes"
 
 class Militar(models.Model):
-    primer_nombre = models.CharField(max_length=50)
-    segundo_nombre = models.CharField(max_length=50)
-    apellido_paterno = models.CharField(max_length=50)
-    apellido_materno = models.CharField(max_length=50)
-    rango = models.CharField(max_length=50)
+    primer_nombre = models.CharField(max_length=50, null=False, blank=False)
+    segundo_nombre = models.CharField(max_length=50, null=False, blank=True)
+    apellido_paterno = models.CharField(max_length=50, null=False, blank=False)
+    apellido_materno = models.CharField(max_length=50, null=False, blank=False)
+    rango = models.CharField(max_length=50, null=False, blank=False)
 
     class Meta:
         db_table = tabla_content("militar")

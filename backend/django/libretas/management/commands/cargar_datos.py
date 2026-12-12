@@ -13,8 +13,8 @@ reiniciar el contenedor no vuelva a cargar todo.
 El TRUNCATE ... CASCADE de data.sql no se ejecuta tal cual: el CASCADE
 también vaciaría usuarios_usuario (FK a content.militar) y con él todas las
 cuentas. En su lugar se desvinculan los usuarios (militar_id = NULL), se
-borran las tres tablas y se reinician sus secuencias; luego `crear_usuarios`
-vuelve a vincular las cuentas.
+borran las tres tablas y se reinician sus secuencias; al iniciar, el comando
+`init_superuser` vuelve a vincular el superusuario configurado.
 """
 from pathlib import Path
 
@@ -86,6 +86,12 @@ class Command(BaseCommand):
             for bloque in leer_bloques(archivo):
                 if bloque[0] == "copy":
                     _, sentencia, datos = bloque
+                    if sentencia.startswith("COPY content.libreta "):
+                        columnas = sentencia.split("(", 1)[1].split(")", 1)[0]
+                        if "militar_id" not in {col.strip() for col in columnas.split(",")}:
+                            raise CommandError(
+                                "El COPY de content.libreta debe incluir la columna militar_id."
+                            )
                     with cur.copy(sentencia) as copy:
                         copy.write(datos)
                     self.stdout.write(f"  {sentencia.split('(')[0].strip()}: {datos.count(chr(10))} filas")
@@ -103,4 +109,8 @@ class Command(BaseCommand):
                     texto = "\n".join(lineas)
                     if texto.strip():
                         cur.execute(texto)
+            if Militar.objects.filter(libretas__isnull=True).exists():
+                raise CommandError(
+                    "El data.sql debe asignar al menos una libreta a cada militar."
+                )
         self.stdout.write(self.style.SUCCESS("Datos de prueba cargados."))

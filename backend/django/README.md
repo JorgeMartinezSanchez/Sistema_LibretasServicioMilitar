@@ -48,6 +48,9 @@ reenvía `/api` a `localhost:8000`.
 
 El superusuario debe referenciar un registro existente de `content.militar`.
 El manager personalizado valida que se proporcione `militar_id` al crearlo.
+El `data.sql` incluye `militar_id` aleatorios y cubre todos los militares al
+menos una vez. La migración también asigna los registros antiguos sin militar,
+preservando las relaciones ya existentes.
 
 ## Qué hay
 

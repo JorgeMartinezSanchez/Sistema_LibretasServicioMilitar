@@ -26,31 +26,37 @@ class Libreta(models.Model):
     
     fecha_de_estado = models.DateField(default=timezone.localdate)
 
-    numero = models.CharField(max_length=5)
+    numero = models.CharField(max_length=5, blank=True)
 
-    solicitante = models.ForeignKey(
+    solicitante = models.OneToOneField(
         Solicitante,
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
+        null=False,
+        related_name="libreta",
     )
 
     tipo_libreta = models.ForeignKey(
         TipoLibreta,
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
+        null=False
     )
 
     estado = models.CharField(
         max_length=100,
         choices=EstadoLibreta.choices,
         default=EstadoLibreta.REGISTRADO,
+        null=False,
+        blank=False
     )
 
-    grupo = models.CharField(max_length=5)
+    grupo = models.CharField(max_length=5, null=False, blank=False)
 
     militar = models.ForeignKey(
         Militar,
         on_delete=models.CASCADE,
-        null=True,
-        blank=True,
+        null=False,
+        blank=False,
+        related_name="libretas",
     )
 
     class Meta:

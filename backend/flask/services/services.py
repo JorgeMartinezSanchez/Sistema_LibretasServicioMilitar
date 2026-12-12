@@ -1,5 +1,5 @@
-from ..repository.repository import Repository
+from ..repository import Repository
 
 class Services:
     def __init__(self, repo: Repository):
-        self.repo = repo
+        self.repo: Repository = repo
