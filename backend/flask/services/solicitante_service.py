@@ -15,4 +15,5 @@ class SolicitanteService(Services):
     def __init__(self, solicitante_repo: SolicitanteRepository):
         super().__init__(solicitante_repo)
 
-    def get_solicitantes() -> list[SolicitanteDTO_Output]:
+    #def get_solicitantes_sin_libreta() -> list[SolicitanteDTO_Output]:
+        

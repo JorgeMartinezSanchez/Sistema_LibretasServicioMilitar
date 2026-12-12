@@ -13,6 +13,14 @@ class EstadoLibreta(enum.Enum):
     POR_REVERTIR = 'por_revertir'
     REVERTIDO = 'revertido'
 
+class Group(db.Model):
+    __tablename__ = "group"
+    __table_args__ = {"schema": "content"}
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(3), nullable=False)
+    
+
 class Solicitante(db.Model):
     __tablename__ = "solicitante"
     __table_args__ = {"schema": "content"}

@@ -11,6 +11,7 @@ def validar_sin_duplicados(apps, schema_editor):
         .values("solicitante_id")
         .annotate(total=Count("id"))
         .filter(total__gt=1)
+        .order_by("solicitante_id")
         .values_list("solicitante_id", flat=True)
         .first()
     )

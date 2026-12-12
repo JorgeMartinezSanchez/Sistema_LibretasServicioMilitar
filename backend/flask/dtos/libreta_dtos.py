@@ -5,8 +5,17 @@ from ..models import EstadoLibreta
 @dataclass(frozen=True)
 class LibretaDTO_Input:
     solicitante_id: int
-    tipo_libreta: str
-    grupo: str
+    militar_id: int
+    tipo_libreta_id: int
+    grupo_id: int 
+
+@dataclass(frozen=True)
+class LibretaDTO_Input_State:
+    solicitante_id: int
+    militar_id: int
+    tipo_libreta_id: int
+    grupo_id: int 
+    estado: EstadoLibreta
 
 @dataclass(frozen=True)
 class LibretaDTO_Output:

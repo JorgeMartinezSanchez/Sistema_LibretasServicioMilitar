@@ -10,9 +10,10 @@ Levanta PostgreSQL, Django (:8000), Flask (:5000) y las dos apps React
 (:5173 y :5174) con recarga automática; ver comentarios en `docker-compose.dev.yml`.
 
 Al arrancar, el contenedor de Django (`migracion.sh`) hace, en orden:
-`migrate` (crea `content.civiles`, `content.militar`, `content.libreta` y las
-tablas de Django en `public`), `cargar_datos` (carga `data.sql`, 100 000 filas
-por tabla, solo si `content.libreta` está vacía) y `init_superuser`, y
+`migrate` (crea `content.solicitante`, `content.grupo`, `content.militar`,
+`content.tipo_libreta`, `content.libreta` y las tablas de Django en `public`),
+`cargar_datos` (carga `data.sql`, solo si `content.libreta` está vacía) y
+`init_superuser`, y
 luego `runserver`.
 
 Configura `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` y
@@ -22,7 +23,8 @@ El comando crea un solo superusuario y, en reinicios posteriores, conserva
 el superusuario que ya existe.
 
 Las tablas del esquema `content` son de Django (migraciones de `personas` y
-`libretas`); no hay `schema.ddl`. El nombre de tabla sale de
+`libretas`); los grupos A/B se derivan de la letra final de `Libreta.grupo`.
+No hay `schema.ddl`. El nombre de tabla sale de
 `personas/esquema.py`: en PostgreSQL `content"."civiles`, en SQLite
 `content_civiles` (para que los tests corran sin Docker). Si cambian las
 migraciones de esas apps, empezar de cero con

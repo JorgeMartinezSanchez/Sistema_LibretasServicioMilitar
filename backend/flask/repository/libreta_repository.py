@@ -8,5 +8,5 @@ class LibretaRepository(Repository):
     default_order = (Libreta.id,)
 
     @overload
-    def getAll(self, rspnsb: Responsabilidad):
+    def getAll(self, rspnsb: Responsabilidad) -> Libreta:
         return rspnsb.obtener_libretas()
