@@ -7,20 +7,23 @@ from ..models import Libreta, Solicitante
 from ..repository import LibretaRepository
 from ..dtos.libreta_dtos import LibretaDTO_Output
 from .services import Services
-from ..strategy.responsabilidad import ResponsabilidadEntregador, ResponsabilidadRecepcionista, ResponsabilidadRegistrador
+from ..strategy.responsabilidad import Responsabilidad, ResponsabilidadRegistrador, ResponsabilidadRecepcionista, ResponsabilidadEntregador
 
 logger = logging.getLogger(__name__)
 
 class LibretaService(Services):
     def __init__(self, libreta_repo: LibretaRepository):
         super().__init__(libreta_repo)
-        strategies = {
-            
+        
+        self.strategy: dict[str, Responsabilidad] = {
+            "registrador": ResponsabilidadRegistrador(),
+            "recepcionista": ResponsabilidadRecepcionista(),
+            "entregador": ResponsabilidadEntregador()
         }
 
     def get_libretas(self, user_role) -> list[LibretaDTO_Output]:
         try:
-            return [self._to_dto(e) for e in self.repo.getAll(user_role)]
+            return [self._to_dto(e) for e in self.repo.getAll(self.strategy[user_role])]
         finally:
             self.repo.close()
 

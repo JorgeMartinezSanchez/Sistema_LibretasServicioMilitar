@@ -10,8 +10,8 @@ import "./AdminLayout.css";
 
 const NAV_ITEMS = [
   { to: ADMIN_ROUTES.USERS, label: "Usuarios y roles", roles: [ROLES.ADMIN] },
-  { to: ADMIN_ROUTES.METRICS, label: "Métricas", roles: [ROLES.ADMIN, ROLES.SUPERVISOR] },
-  { to: ADMIN_ROUTES.AUDIT, label: "Auditoría", roles: [ROLES.ADMIN, ROLES.SUPERVISOR] },
+  { to: ADMIN_ROUTES.METRICS, label: "Métricas", roles: [ROLES.ADMIN] },
+  { to: ADMIN_ROUTES.AUDIT, label: "Auditoría", roles: [ROLES.ADMIN] },
 ];
 
 /** Estructura del panel: menú lateral (desplegable en móvil) + contenido. */

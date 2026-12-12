@@ -1,8 +1,7 @@
 # from flask_sqlalchemy import SQLAlchemy
 from .extensions import db
 import enum
-from sqlalchemy import Column, Integer, Enum, create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy import Enum
 
 class EstadoLibreta(enum.Enum):
     REGISTRADO = 'registrado'
@@ -64,3 +63,17 @@ class Libreta(db.Model):
     )
 
     tipo_libreta = db.relationship("TipoLibreta", backref="libretas")
+
+"""Usuarios de Django"""
+
+class UsuarioDjango(db.Model):
+    __tablename__ = "usuarios_usuario"
+    __table_args__ = {"schema": "public"}
+
+    id = db.Column(db.BigInteger, primary_key=True)
+    first_name = db.Column(db.String(150))
+    last_name = db.Column(db.String(150))
+    username = db.Column(db.String(150))
+    email = db.Column(db.String(254))
+    role = db.Column(db.String(20))
+    is_active = db.Column(db.Boolean)

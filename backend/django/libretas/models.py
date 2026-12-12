@@ -3,6 +3,16 @@ from personas.esquema import tabla_content
 from personas.models import Solicitante, Militar
 from django.utils import timezone
 
+class EstadoLibreta(models.TextChoices):
+    REGISTRADO = 'registrado', 'Registrado'
+    ENVIADO = 'enviado', 'Enviado'
+    RECIBIDO = 'recibido', 'Recibido'
+    DEVUELTO_PARA_CORRECCION = 'devuelto_para_correccion', 'Devuelto para corrección'
+    REVISADO = 'revisado', 'Revisado'
+    ENTREGADO = 'entregado', 'Entregado'
+    POR_REVERTIR = 'por_revertir', 'Por revertir'
+    REVERTIDO = 'revertido', 'Revertido'
+
 class TipoLibreta(models.Model):
 
     nombre = models.CharField(max_length=100)
@@ -13,16 +23,6 @@ class TipoLibreta(models.Model):
         verbose_name_plural = "Tipos de libretas"
 
 class Libreta(models.Model):
-
-    class EstadoLibreta(models.TextChoices):
-        REGISTRADO = 'registrado', 'Registrado'
-        ENVIADO = 'enviado', 'Enviado'
-        RECIBIDO = 'recibido', 'Recibido'
-        DEVUELTO_PARA_CORRECCION = 'devuelto_para_correccion', 'Devuelto para corrección'
-        REVISADO = 'revisado', 'Revisado'
-        ENTREGADO = 'entregado', 'Entregado'
-        POR_REVERTIR = 'por_revertir', 'Por revertir'
-        REVERTIDO = 'revertido', 'Revertido'
     
     fecha_de_estado = models.DateField(default=timezone.localdate)
 
@@ -48,7 +48,9 @@ class Libreta(models.Model):
 
     militar = models.ForeignKey(
         Militar,
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
     )
 
     class Meta:

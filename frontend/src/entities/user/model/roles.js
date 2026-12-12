@@ -25,4 +25,4 @@ export const ROLE_TONES = {
 export const ROLE_OPTIONS = Object.values(ROLES).map((value) => ({ value, label: ROLE_LABELS[value] }));
 
 /** Roles que pueden entrar al panel de administración. */
-export const ADMIN_PANEL_ROLES = [ROLES.ADMIN, ROLES.SUPERVISOR];
+export const ADMIN_PANEL_ROLES = [ROLES.ADMIN];

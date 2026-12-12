@@ -64,7 +64,7 @@ El manager personalizado valida que se proporcione `militar_id` al crearlo.
   - Toda escritura pasa por `auditoria/servicio.py`; reglas en
     `auditoria/reglas.py` (RN-A1…RN-A7) con tests.
   - `GET /api/audit/` (lista paginada con búsqueda, filtros y orden) y
-    `GET /api/metrics/summary/?days=7|30|90`, solo ADMIN y SUPERVISOR.
+    `GET /api/metrics/summary/?days=7|30|90`, solo para ADMIN activo.
 - Endpoints: `GET /api/auth/csrf/`, `POST /api/auth/login/`,
   `POST /api/auth/logout/`, `GET /api/auth/me/`, `GET|POST /api/users/`,
   `GET|PATCH /api/users/:id/`. Contrato completo en `frontend/docs/admin-panel.md`.

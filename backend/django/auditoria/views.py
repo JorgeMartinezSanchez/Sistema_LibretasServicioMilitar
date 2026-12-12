@@ -13,7 +13,7 @@ from .serializers import EventoAuditoriaSerializer
 
 class EventoAuditoriaViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    /api/audit/  (ADMIN y SUPERVISOR, solo lectura)
+    /api/audit/  (solo ADMIN, solo lectura)
       GET ?page&page_size&search&action&entity&entity_id&actor_id&date_from&date_to&ordering
     """
 
@@ -28,7 +28,7 @@ class EventoAuditoriaViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class MetricasResumenView(APIView):
-    """GET /api/metrics/summary/?days=7|30|90  (ADMIN y SUPERVISOR)"""
+    """GET /api/metrics/summary/?days=7|30|90  (solo ADMIN)"""
 
     permission_classes = [PuedeVerAuditoria]
 

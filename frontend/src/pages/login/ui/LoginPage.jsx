@@ -20,8 +20,7 @@ function LoginPage() {
   const onSubmit = handleSubmit(async (values) => {
     try {
       const { user } = await loginMutation.mutateAsync(values)
-      // ADMIN y SUPERVISOR van al panel (otra app / subdominio): recarga completa.
-      // La cookie de sesión se comparte, así que el panel ya los reconoce.
+      // Solo ADMIN puede entrar al panel (otra app / subdominio).
       if (ADMIN_PANEL_ROLES.includes(user.role)) window.location.assign(ADMIN_URL)
       else navigate('/')
     } catch (error) {

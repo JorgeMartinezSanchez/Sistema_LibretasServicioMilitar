@@ -14,8 +14,8 @@ npm run build:admin      # build de producción del panel
 
 ### Del login principal al panel
 
-Al iniciar sesión en el `LoginPage` de la app principal, ADMIN y SUPERVISOR
-se redirigen a `VITE_ADMIN_URL` (por defecto `http://localhost:5174`; en
+Al iniciar sesión en el `LoginPage` de la app principal, solo ADMIN se redirige
+a `VITE_ADMIN_URL` (por defecto `http://localhost:5174`; en
 producción `https://admin.${DOMAIN}`, definido en `docker-compose.yml`). Los
 demás roles se quedan en la app principal.
 
@@ -95,8 +95,8 @@ el panel muestra la etiqueta **"Datos de prueba"**.
 | Ruta          | Vista             | Roles                |
 |---------------|-------------------|----------------------|
 | `/usuarios`   | Usuarios y roles  | ADMIN                |
-| `/metricas`   | Métricas          | ADMIN, SUPERVISOR    |
-| `/auditoria`  | Auditoría         | ADMIN, SUPERVISOR    |
+| `/metricas`   | Métricas          | ADMIN                |
+| `/auditoria`  | Auditoría         | ADMIN                |
 | `/login`      | Inicio de sesión  | público              |
 | `/sin-acceso` | Sin permisos      | público              |
 

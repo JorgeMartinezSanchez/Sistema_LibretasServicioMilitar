@@ -7,7 +7,7 @@ from datetime import timedelta
 
 from rest_framework.exceptions import ValidationError
 
-from backend.django.usuarios.reglas import puede_ver_panel
+from usuarios.reglas import puede_ver_panel
 
 # Campos que jamás se copian a la bitácora.
 CAMPOS_SENSIBLES = {"password", "contrasena", "token", "access", "refresh"}
@@ -21,7 +21,7 @@ class EventoInmutableError(Exception):
 
 
 def puede_ver_auditoria(usuario):
-    """RN-A2: la bitácora y las métricas solo las ven ADMIN y SUPERVISOR activos (RN-U2)."""
+    """RN-A2: solo los administradores activos ven bitácora y métricas."""
     return puede_ver_panel(usuario)
 
 

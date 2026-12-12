@@ -4,9 +4,17 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def sqlalchemy_database_uri():
+    """Use psycopg 3, which is the PostgreSQL driver installed by this app."""
+    uri = os.environ["DATABASE_URL"]
+    if uri.startswith("postgresql://"):
+        return uri.replace("postgresql://", "postgresql+psycopg://", 1)
+    return uri
+
+
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
-    SQLALCHEMY_DATABASE_URI = os.environ["DATABASE_URL"]
+    SQLALCHEMY_DATABASE_URI = sqlalchemy_database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Sesión (cookie firmada que guarda el access token de Auth0)

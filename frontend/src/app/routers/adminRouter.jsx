@@ -10,7 +10,7 @@ import { AdminLayout } from "@/widgets/admin-layout";
 import { ADMIN_ROUTES } from "@/shared/config";
 import { RoleHome } from "./RoleHome";
 
-const { ADMIN, SUPERVISOR } = ROLES;
+const { ADMIN } = ROLES;
 
 export const adminRouter = createBrowserRouter([
   { path: ADMIN_ROUTES.LOGIN, element: <AdminLoginPage /> },
@@ -18,7 +18,7 @@ export const adminRouter = createBrowserRouter([
   {
     path: "/",
     element: (
-      <RequireRole roles={[ADMIN, SUPERVISOR]}>
+      <RequireRole roles={[ADMIN]}>
         <AdminLayout />
       </RequireRole>
     ),

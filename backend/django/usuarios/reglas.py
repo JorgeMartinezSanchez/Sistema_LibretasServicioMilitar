@@ -7,17 +7,19 @@ from rest_framework.exceptions import ValidationError
 
 from .models import Rol
 
-ROLES_PANEL_ADMIN = (Rol.ADMIN, Rol.SUPERVISOR)
-
-
 def puede_gestionar_usuarios(usuario):
     """RN-U1: solo un ADMIN activo puede listar, crear o editar usuarios."""
     return bool(usuario and usuario.is_authenticated and usuario.is_active and usuario.role == Rol.ADMIN)
 
 
 def puede_ver_panel(usuario):
-    """RN-U2: ADMIN y SUPERVISOR pueden entrar al panel (métricas y auditoría)."""
-    return bool(usuario and usuario.is_authenticated and usuario.is_active and usuario.role in ROLES_PANEL_ADMIN)
+    """Solo una cuenta activa con rol ADMIN puede entrar al panel de administración."""
+    return bool(
+        usuario
+        and usuario.is_authenticated
+        and usuario.is_active
+        and usuario.role == Rol.ADMIN
+    )
 
 
 def validar_cambio_de_usuario(actor, usuario, cambios):

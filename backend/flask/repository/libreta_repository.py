@@ -9,4 +9,4 @@ class LibretaRepository(Repository):
 
     @overload
     def getAll(self, rspnsb: Responsabilidad):
-        return Responsabilidad.obtener_libretas()
+        return rspnsb.obtener_libretas()
