@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 class LibretaService(Services):
     def __init__(self, libreta_repo: LibretaRepository):
         super().__init__(libreta_repo)
-        
+
         self.strategy: dict[str, Responsabilidad] = {
             "registrador": ResponsabilidadRegistrador(),
             "recepcionista": ResponsabilidadRecepcionista(),
@@ -23,7 +23,16 @@ class LibretaService(Services):
 
     def get_libretas(self, user_role) -> list[LibretaDTO_Output]:
         try:
-            return [self._to_dto(e) for e in self.repo.getAll(self.strategy[user_role])]
+            strategy = self.strategy.get(user_role)
+            if strategy is None:
+                raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
+            return [self._to_dto(e) for e in self.repo.getAll(strategy)]
+        except BusinessRuleError:
+            raise
+        except Exception:
+            self.repo.rollback()
+            logger.exception("Error al obtener las libretas para el rol %s", user_role)
+            raise
         finally:
             self.repo.close()
 
