@@ -1,6 +1,6 @@
 from django.db import models
 from personas.esquema import tabla_content
-from personas.models import Solicitante
+from personas.models import Solicitante, Militar
 from django.utils import timezone
 
 class TipoLibreta(models.Model):
@@ -15,13 +15,14 @@ class TipoLibreta(models.Model):
 class Libreta(models.Model):
 
     class EstadoLibreta(models.TextChoices):
-        REGISTRADO = 'registrado'
-        ENVIADO = 'enviado'
-        RECIBIDO = 'recibido'
-        DEVUELTO_CORRECCION =  'devuelto_para_correccion'
-        ENTREGADO = 'entregado'
-        REVERTIDO = 'revertido'
-        POR_REVERTIR = 'por_revertir'
+        REGISTRADO = 'registrado', 'Registrado'
+        ENVIADO = 'enviado', 'Enviado'
+        RECIBIDO = 'recibido', 'Recibido'
+        DEVUELTO_PARA_CORRECCION = 'devuelto_para_correccion', 'Devuelto para corrección'
+        REVISADO = 'revisado', 'Revisado'
+        ENTREGADO = 'entregado', 'Entregado'
+        POR_REVERTIR = 'por_revertir', 'Por revertir'
+        REVERTIDO = 'revertido', 'Revertido'
     
     fecha_de_estado = models.DateField(default=timezone.localdate)
 
@@ -38,12 +39,17 @@ class Libreta(models.Model):
     )
 
     estado = models.CharField(
-        max_length=3,
+        max_length=100,
         choices=EstadoLibreta.choices,
         default=EstadoLibreta.REGISTRADO,
     )
 
     grupo = models.CharField(max_length=5)
+
+    militar = models.ForeignKey(
+        Militar,
+        on_delete=models.CASCADE
+    )
 
     class Meta:
         db_table = tabla_content("libreta")

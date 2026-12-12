@@ -7,7 +7,7 @@ from datetime import timedelta
 
 from rest_framework.exceptions import ValidationError
 
-from usuarios.reglas import puede_ver_panel
+from backend.django.usuarios.reglas import puede_ver_panel
 
 # Campos que jamás se copian a la bitácora.
 CAMPOS_SENSIBLES = {"password", "contrasena", "token", "access", "refresh"}

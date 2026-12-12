@@ -8,10 +8,11 @@ class EstadoLibreta(enum.Enum):
     REGISTRADO = 'registrado'
     ENVIADO = 'enviado'
     RECIBIDO = 'recibido'
-    DEVUELTO_CORRECCION =  'devuelto_para_correccion'
+    DEVUELTO_PARA_CORRECCION = 'devuelto_para_correccion'
+    REVISADO = 'revisado'
     ENTREGADO = 'entregado'
-    REVERTIDO = 'revertido'
     POR_REVERTIR = 'por_revertir'
+    REVERTIDO = 'revertido'
 
 class Solicitante(db.Model):
     __tablename__ = "solicitante"

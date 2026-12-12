@@ -1,0 +1,18 @@
+#!/bin/sh
+# Entrypoint de la imagen de Django: prepara la base y luego ejecuta el CMD
+# (por defecto runserver; en docker-compose.dev.yml también runserver).
+set -e
+
+echo "==> Esperando a PostgreSQL en ${POSTGRES_HOST:-db}:5432..."
+python init_scripts/schema_conn_creation.py
+
+echo "==> Aplicando migraciones (crea content.civiles/militar/libreta y las tablas de Django)..."
+python manage.py migrate --noinput
+
+echo "==> Cargando datos de prueba (solo si content.libreta está vacía)..."
+python manage.py cargar_datos
+
+echo "==> Crear super usuario"
+python manage.py init_superuser
+
+exec "$@"

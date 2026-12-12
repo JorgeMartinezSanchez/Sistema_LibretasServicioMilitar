@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date
+from ..models import EstadoLibreta
 
 @dataclass(frozen=True)
 class LibretaDTO_Input:
@@ -18,5 +19,5 @@ class LibretaDTO_Output:
     apellido_materno: str
     apellido_paterno: str
     tipo_libreta: str
-    estado: str
+    estado: EstadoLibreta
     fecha_de_estado: date

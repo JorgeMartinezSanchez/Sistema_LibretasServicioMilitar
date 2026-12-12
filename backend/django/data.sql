@@ -100007,7 +100007,7 @@ COPY content.solicitante (id, primer_nombre, segundo_nombre, apellido_paterno, a
 \.
 
 COPY content.militar (id, primer_nombre, segundo_nombre, apellido_paterno, apellido_materno, rango) FROM stdin;
-1	Alejandro	Marcelo	Rodríguez	Yupanqui	Sargento Primero
+1	Jorge		Martinez	Padilla	Coronel
 2	Ismael	Nicolás	Copa	Colque	Sargento Primero
 3	Iván	Gustavo	Siles	Limachi	Suboficial Maestre
 4	Freddy	Wilmer	Copa	Condori	Suboficial Primero
