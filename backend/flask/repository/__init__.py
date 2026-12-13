@@ -4,6 +4,7 @@ from .militar_repository import MilitarRepository
 from .solicitante_repository import SolicitanteRepository
 from .tipo_libreta_repository import TipoLibretaRepository
 from .usuario_repository import UsuarioRepository
+from .repository import Repository
 
 __all__ = [
     "GrupoRepository",
@@ -12,4 +13,5 @@ __all__ = [
     "SolicitanteRepository",
     "TipoLibretaRepository",
     "UsuarioRepository",
+    "Repository"
 ]

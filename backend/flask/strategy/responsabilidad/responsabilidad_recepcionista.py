@@ -25,3 +25,19 @@ class ResponsabilidadRecepcionista(Responsabilidad):
                 libretaRepo: LibretaRepository,
                 tipoLibretaRepo: TipoLibretaRepository) -> dict[str, dict[str, int]]:
     raise StrategyPatternError("Metodo \"get_parte\" no corresponde a Recepcionista.")
+
+  def set_revisado(
+      self,
+      db_session,
+      libreta_id: int,
+      numero_libreta: str,
+      estado: EstadoLibreta,
+  ) -> Libreta | None:
+      libreta = db_session.get(Libreta, libreta_id)
+      if libreta is None:
+          return None
+
+      libreta.numero = numero_libreta
+      libreta.estado = estado
+      db_session.flush()
+      return libreta

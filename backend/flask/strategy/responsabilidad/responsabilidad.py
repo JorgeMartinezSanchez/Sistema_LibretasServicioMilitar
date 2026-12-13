@@ -20,3 +20,13 @@ class Responsabilidad(ABC):
                 libretaRepo: LibretaRepository,
                 tipoLibretaRepo: TipoLibretaRepository) -> dict[str, dict[str, int]]:
     pass
+
+  @abstractmethod
+  def set_revisado(
+      self,
+      db_session,
+      libreta_id: int,
+      numero_libreta: str,
+      estado: EstadoLibreta,
+  ) -> Libreta | None:
+    pass

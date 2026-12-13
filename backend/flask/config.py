@@ -14,6 +14,7 @@ def sqlalchemy_database_uri():
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+    JWT_SIGNING_KEY = os.environ.get("JWT_SIGNING_KEY")
     SQLALCHEMY_DATABASE_URI = sqlalchemy_database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 

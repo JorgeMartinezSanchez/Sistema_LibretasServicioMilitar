@@ -25,3 +25,12 @@ class ResponsabilidadEntregador(Responsabilidad):
                 libretaRepo: LibretaRepository,
                 tipoLibretaRepo: TipoLibretaRepository) -> dict[str, dict[str, int]]:
     raise StrategyPatternError("Metodo \"get_parte\" no corresponde a Entregador.")
+
+  def set_revisado(
+      self,
+      db_session,
+      libreta_id: int,
+      numero_libreta: str,
+      estado: EstadoLibreta,
+  ) -> Libreta | None:
+    raise StrategyPatternError("Metodo \"set_revisado\" no corresponde a Supervisador.")

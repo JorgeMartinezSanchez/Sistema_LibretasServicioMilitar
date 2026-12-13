@@ -12,6 +12,9 @@ class LibretaRepository(Repository):
     def getAll(self, rspnsb: Responsabilidad) -> list[Libreta]:
         return rspnsb.obtener_libretas(self.session)
 
+    def set_revisado(self, rspnsb: Responsabilidad, libreta_id, numero_lib: str, estado_: EstadoLibreta) -> Libreta:
+        return rspnsb.set_revisado(self.session, libreta_id, numero_lib, estado_)
+
     def getTotalLibretasByEstadoAndType(self, tipo_libreta_nombre: str, estado: EstadoLibreta) -> int:
         query = (
             select(func.count())

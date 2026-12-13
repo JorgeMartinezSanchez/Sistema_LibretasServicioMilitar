@@ -3,6 +3,7 @@ from __future__ import annotations
 from .responsabilidad import Responsabilidad
 from ...models import EstadoLibreta, Libreta, TipoLibreta
 from sqlalchemy import or_
+from ...errors import StrategyPatternError
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -35,3 +36,13 @@ class ResponsabilidadSupervisor(Responsabilidad):
       parte["total"] = {estado.value: estado_total}
 
     return parte
+
+  def set_revisado(
+      self,
+      db_session,
+      libreta_id: int,
+      numero_libreta: str,
+      estado: EstadoLibreta,
+  ) -> Libreta | None:
+    raise StrategyPatternError("Metodo \"set_revisado\" no corresponde a Supervisador.")
+    

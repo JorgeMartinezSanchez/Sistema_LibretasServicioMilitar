@@ -1,11 +1,5 @@
-from flask import Blueprint, jsonify, request
-from datetime import date
-from decimal import Decimal
-from sqlalchemy.exc import SQLAlchemyError
-
-from .auth import require_auth
-from .extensions import db
-from .models import Restaurante, Plato, Pedido, ItemPedido
+from flask import Blueprint
+from routes import libreta_bp
 
 bp = Blueprint("api", __name__, url_prefix="/api")
-
+bp.register_blueprint(libreta_bp)
