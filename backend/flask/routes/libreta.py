@@ -42,3 +42,9 @@ def get_libreta(libreta_id):
 def get_libreta(libreta_id):
     Libreta = service.delete_libreta(libreta_id)
     return jsonify(Libreta)
+
+@bp.post("/delete/<int:libreta_id>")
+@require_auth
+def get_get(libreta_id):
+    Libreta = service.get_parte()
+    return jsonify(Libreta)
