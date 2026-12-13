@@ -41,3 +41,6 @@ class BusinessRuleError(Exception):
 
 class NotFoundError(BusinessRuleError):
     """El recurso pedido no existe. Se responde con 404."""
+
+class StrategyPatternError(Exception):
+    """Cuando seleccionas un metodo que no corresponde a un strategy."""

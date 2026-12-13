@@ -1,15 +1,21 @@
-from responsabilidad import Responsabilidad
-from flask_sqlalchemy import SQLAlchemy
-from ...models import Libreta
+from .responsabilidad import Responsabilidad
+from ...models import EstadoLibreta, Libreta
 from sqlalchemy import or_
+from ...repository import LibretaRepository, TipoLibretaRepository
+from ...errors import StrategyPatternError
 
 class ResponsabilidadEntregador(Responsabilidad):
 
-  def obtener_libretas(self, db_session: SQLAlchemy):
+  def obtener_libretas(self, db_session):
     return db_session.query(Libreta).filter(
             or_(
-                Libreta.estado == "entregado",
-                Libreta.estado == "por_revertir",
-                Libreta.estado == "revertido",
+                Libreta.estado == EstadoLibreta.ENTREGADO,
+                Libreta.estado == EstadoLibreta.POR_REVERTIR,
+                Libreta.estado == EstadoLibreta.REVERTIDO,
             )
         ).all()
+
+  def get_parte(self,
+                libretaRepo: LibretaRepository,
+                tipoLibretaRepo: TipoLibretaRepository) -> dict[str, dict[str, int]]:
+    raise StrategyPatternError("Metodo \"get_parte\" no corresponde a Entregador.")

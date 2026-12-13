@@ -13,8 +13,8 @@ class EstadoLibreta(enum.Enum):
     POR_REVERTIR = 'por_revertir'
     REVERTIDO = 'revertido'
 
-class Group(db.Model):
-    __tablename__ = "group"
+class Grupo(db.Model):
+    __tablename__ = "grupo"
     __table_args__ = {"schema": "content"}
 
     id = db.Column(db.Integer, primary_key=True)
@@ -34,6 +34,11 @@ class Solicitante(db.Model):
     estatura = db.Column(db.String(7), nullable=False)
     edad = db.Column(db.Integer, nullable=False)
     peso = db.Column(db.Float, nullable=False)
+    grupo_id = db.Column(
+        db.Integer,
+        db.ForeignKey("content.grupo.id"),
+        nullable=False,
+    )
 
     libreta = db.relationship("Libreta", back_populates="solicitante", uselist=False)
 
@@ -81,7 +86,11 @@ class Libreta(db.Model):
     )
     fecha_de_estado = db.Column(db.Date, nullable=False)
     estado = db.Column(
-        Enum(EstadoLibreta), 
+        Enum(
+            EstadoLibreta,
+            native_enum=False,
+            values_callable=lambda enum_cls: [estado.value for estado in enum_cls],
+        ),
         default=EstadoLibreta.REGISTRADO,
         nullable=False
     )

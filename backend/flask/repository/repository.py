@@ -39,6 +39,15 @@ class Repository:
         self.session.add(entity)
         self.session.flush()  # envía el INSERT sin confirmar: asigna entity.id
         return entity
+
+    def update(self, entity, **changes):
+        for field, value in changes.items():
+            if not hasattr(entity, field):
+                raise AttributeError(f"{type(entity).__name__} no tiene el atributo '{field}'.")
+            setattr(entity, field, value)
+
+        self.session.flush()
+        return entity
     
     def delete(self, entity):
         self.session.delete(entity)

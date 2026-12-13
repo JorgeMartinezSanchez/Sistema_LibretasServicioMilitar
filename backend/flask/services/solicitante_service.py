@@ -16,4 +16,3 @@ class SolicitanteService(Services):
         super().__init__(solicitante_repo)
 
     #def get_solicitantes_sin_libreta() -> list[SolicitanteDTO_Output]:
-        

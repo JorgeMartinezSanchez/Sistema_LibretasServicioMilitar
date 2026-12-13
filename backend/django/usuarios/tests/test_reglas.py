@@ -2,7 +2,7 @@ from django.test import TestCase
 from rest_framework.exceptions import ValidationError
 
 from usuarios.models import Rol, Usuario
-from usuarios.reglas import puede_gestionar_usuarios, puede_ver_panel, validar_cambio_de_usuario
+from backend.django.usuarios.reglas import puede_gestionar_usuarios, puede_ver_panel, validar_cambio_de_usuario
 
 
 def crear(email, role=Rol.REGISTRADOR, **extra):
