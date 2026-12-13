@@ -19,7 +19,8 @@ class Grupo(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     nombre = db.Column(db.String(3), nullable=False)
-    
+
+    solicitantes = db.relationship("Solicitante", back_populates="grupo")
 
 class Solicitante(db.Model):
     __tablename__ = "solicitante"
@@ -40,6 +41,7 @@ class Solicitante(db.Model):
         nullable=False,
     )
 
+    grupo = db.relationship("Grupo", back_populates="solicitantes")
     libreta = db.relationship("Libreta", back_populates="solicitante", uselist=False)
 
 class Militar(db.Model):

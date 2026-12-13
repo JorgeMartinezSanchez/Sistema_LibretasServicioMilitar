@@ -17,6 +17,7 @@ from ..strategy.responsabilidad import (
     ResponsabilidadEntregador,
     ResponsabilidadRecepcionista,
     ResponsabilidadRegistrador,
+    ResponsabilidadSupervisor
 )
 
 logger = logging.getLogger(__name__)
@@ -40,7 +41,8 @@ class LibretaService(Services):
         self.strategy: dict[str, Responsabilidad] = {
             "registrador": ResponsabilidadRegistrador(),
             "recepcionista": ResponsabilidadRecepcionista(),
-            "entregador": ResponsabilidadEntregador()
+            "entregador": ResponsabilidadEntregador(),
+            "supervisor": ResponsabilidadSupervisor()
         }
 
     def get_libretas(self, user_role: str) -> list[LibretaDTO_Output]:
@@ -105,12 +107,89 @@ class LibretaService(Services):
         finally:
             self.repo.close()
 
+    def get_libreta(self, libreta_id: int) -> LibretaDTO_Output:
+        try:
+            libreta = self.repo.getOne(libreta_id)
+            if libreta is None:
+                raise NotFoundError(f"No existe la libreta id={libreta_id}.")
+            return self._to_dto(libreta)
+        except NotFoundError:
+            raise
+        except Exception:
+            self.repo.rollback()
+            logger.exception("Error al obtener la libreta id=%s", libreta_id)
+            raise
+        finally:
+            self.repo.close()
+
+    def update_libreta(self, libreta_id: int, datos: LibretaDTO_Input) -> LibretaDTO_Output:
+        try:
+            libreta = self.repo.getOne(libreta_id)
+            if libreta is None:
+                raise NotFoundError(f"No existe la libreta id={libreta_id}.")
+
+            grupo = self.grupo_repo.getOne(datos.grupo_id)
+            solicitante = self.solicitante_repo.getOne(datos.solicitante_id)
+            militar = self.militar_repo.getOne(datos.militar_id)
+            tipo_libreta = self.tipo_libreta_repo.getOne(datos.tipo_libreta_id)
+            if grupo is None:
+                raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
+            if solicitante is None:
+                raise NotFoundError(f"No existe el solicitante id={datos.solicitante_id}.")
+            if militar is None:
+                raise NotFoundError(f"No existe el militar id={datos.militar_id}.")
+            if tipo_libreta is None:
+                raise NotFoundError(f"No existe el tipo de libreta id={datos.tipo_libreta_id}.")
+            if solicitante.libreta is not None and solicitante.libreta.id != libreta.id:
+                raise BusinessRuleError(f"El solicitante id={solicitante.id} ya tiene otra libreta.")
+
+            solicitante.grupo_id = grupo.id
+            self.repo.update(
+                libreta,
+                solicitante=solicitante,
+                militar=militar,
+                tipo_libreta=tipo_libreta,
+                grupo=grupo.nombre,
+            )
+            self.repo.commit()
+            return self._to_dto(libreta)
+        except BusinessRuleError:
+            self.repo.rollback()
+            raise
+        except Exception:
+            self.repo.rollback()
+            logger.exception("Error al actualizar la libreta id=%s", libreta_id)
+            raise
+        finally:
+            self.repo.close()
+
+    def delete_libreta(self, libreta_id: int) -> LibretaDTO_Output:
+        try:
+            libreta = self.repo.getOne(libreta_id)
+            if libreta is None:
+                raise NotFoundError(f"No existe la libreta id={libreta_id}.")
+            resultado = self._to_dto(libreta)
+            self.repo.delete(libreta)
+            self.repo.commit()
+            return resultado
+        except BusinessRuleError:
+            self.repo.rollback()
+            raise
+        except Exception:
+            self.repo.rollback()
+            logger.exception("Error al eliminar la libreta id=%s", libreta_id)
+            raise
+        finally:
+            self.repo.close()
+
     def set_revisado_y_nro_libreta(self, libreta_id, nro_libreta: str) -> LibretaDTO_Output:
         try:
             libreta: Libreta | None = self.repo.getOne(libreta_id)
             if libreta is None:
                 raise NotFoundError("No se encontró la libreta.")
 
+            if len(nro_libreta) > 5:
+                raise BusinessRuleError("El número de libreta no puede superar 5 caracteres.")
             self.repo.update(libreta, numero=nro_libreta, estado=EstadoLibreta.REVISADO)
             self.repo.commit()
             return self._to_dto(libreta)
@@ -129,7 +208,7 @@ class LibretaService(Services):
             if libreta is None:
                 raise NotFoundError("No se encontró la libreta.")
 
-            self.repo.update(libreta, estado=estado_.value)
+            self.repo.update(libreta, estado=estado_)
             self.repo.commit()
             return self._to_dto(libreta)
         except BusinessRuleError:
@@ -137,6 +216,21 @@ class LibretaService(Services):
             raise
         except Exception:
             self.repo.rollback()
+            raise
+        finally:
+            self.repo.close()
+
+    def get_parte(self, user_role) -> dict[str, dict[str, int]]:
+        try:
+            strategy: Responsabilidad = self.strategy.get(user_role)
+            if strategy is None:
+                raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
+            return strategy.get_parte(self.repo, self.tipo_libreta_repo)
+        except BusinessRuleError:
+            raise
+        except Exception:
+            self.repo.rollback()
+            logger.exception("Error al obtener crear el parte para el rol %s", user_role)
             raise
         finally:
             self.repo.close()
@@ -151,6 +245,6 @@ class LibretaService(Services):
             apellido_paterno=libreta.solicitante.apellido_paterno,
             tipo_libreta=libreta.tipo_libreta.nombre,
             estado=libreta.estado,
-            grupo=libreta.grupo.nombre,
+            grupo=libreta.grupo,
             fecha_de_estado=libreta.fecha_de_estado,
         )

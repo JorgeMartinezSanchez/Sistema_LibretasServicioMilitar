@@ -1,17 +1,15 @@
 from dataclasses import dataclass
-from datetime import date
-from ..models import EstadoLibreta
-
 @dataclass(frozen=True)
 class SolicitanteDTO_Input:
     primer_nombre: str
-    segundo_nombre: str
+    segundo_nombre: str | None
     apellido_paterno: str
     apellido_materno: str
     grupo_sanguineo: str
     estatura: str
     edad: int
     peso: float
+    grupo_id: int
 
 @dataclass(frozen=True)
 class SolicitanteDTO_Output:
@@ -24,3 +22,4 @@ class SolicitanteDTO_Output:
     estatura: str
     edad: int
     peso: float
+    grupo_id: int

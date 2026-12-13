@@ -1,6 +1,13 @@
+from __future__ import annotations
+
 from abc import ABC, abstractmethod
+from typing import TYPE_CHECKING
+
 from ...models import Libreta, EstadoLibreta
-from ...repository import LibretaRepository, TipoLibretaRepository
+
+if TYPE_CHECKING:
+    from ...repository.libreta_repository import LibretaRepository
+    from ...repository.tipo_libreta_repository import TipoLibretaRepository
 
 class Responsabilidad(ABC):
 

@@ -1,7 +1,13 @@
+from __future__ import annotations
+
 from .responsabilidad import Responsabilidad
 from ...models import EstadoLibreta, Libreta, TipoLibreta
-from ...repository import LibretaRepository, TipoLibretaRepository
 from sqlalchemy import or_
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+  from ...repository.libreta_repository import LibretaRepository
+  from ...repository.tipo_libreta_repository import TipoLibretaRepository
 
 class ResponsabilidadSupervisor(Responsabilidad):
 
