@@ -5,6 +5,7 @@ import { loginSchema, useLogin } from '@/features/auth/login'
 import { ADMIN_PANEL_ROLES } from '@/entities/user'
 import { ADMIN_URL } from '@/shared/config'
 import { applyServerErrors } from '@/shared/lib'
+import logo from '@/shared/assets/logo.png'
 import './LoginPage.css'
 
 function LoginPage() {
@@ -29,36 +30,62 @@ function LoginPage() {
   })
 
   return (
-    <div id='login-background'>
-      <form id='login-form' onSubmit={onSubmit} noValidate>
-        <h5>Inicia Sesion</h5>
-        {errors.root?.server && <p className='login-error' role='alert'>{errors.root.server.message}</p>}
-        <label htmlFor="login-email">Correo Electronico</label>
-        <input
-          type="email"
-          id='login-email'
-          autoComplete='email'
-          aria-invalid={errors.email ? true : undefined}
-          aria-describedby={errors.email ? 'login-email-error' : undefined}
-          {...register('email')}
-        />
-        {errors.email && <p className='login-error' id='login-email-error'>{errors.email.message}</p>}
-        <label htmlFor="login-password">Contraseña</label>
-        <input
-          type="password"
-          id='login-password'
-          autoComplete='current-password'
-          aria-invalid={errors.password ? true : undefined}
-          aria-describedby={errors.password ? 'login-password-error' : undefined}
-          {...register('password')}
-        />
-        {errors.password && <p className='login-error' id='login-password-error'>{errors.password.message}</p>}
+    <main className="public-login">
+      <section className="public-login__identity" aria-label="Servicio Militar">
+        <div className="public-login__brand">
+          <img src={logo} alt="Escudo de la Octava División" />
+          <div><strong>Libretas</strong><span>Servicio Militar</span></div>
+        </div>
+        <div className="public-login__message">
+          <span className="public-login__eyebrow">Octava División</span>
+          <h1>Gestión de libretas<br />de servicio militar</h1>
+          <p>Plataforma institucional para el registro y seguimiento de trámites.</p>
+        </div>
+        <span className="public-login__footer">Acceso seguro · Sistema institucional</span>
+      </section>
 
-        <button id='login-button' type='submit' disabled={isSubmitting}>
-          {isSubmitting ? 'Ingresando…' : 'Iniciar Sesion'}
-        </button>
-      </form>
-    </div>
+      <section className="public-login__content">
+        <form className="public-login__card" onSubmit={onSubmit} noValidate>
+          <div className="public-login__card-heading">
+            <span className="public-login__eyebrow">Bienvenido</span>
+            <h2>Inicia sesión</h2>
+            <p>Ingresa tus credenciales para continuar.</p>
+          </div>
+          {errors.root?.server && <p className='login-error' role='alert'>{errors.root.server.message}</p>}
+          <div className="public-login__field">
+            <label htmlFor="login-email">Correo electrónico</label>
+            <input
+              type="email"
+              id='login-email'
+              autoComplete='email'
+              placeholder="nombre@institucion.bo"
+              aria-invalid={errors.email ? true : undefined}
+              aria-describedby={errors.email ? 'login-email-error' : undefined}
+              {...register('email')}
+            />
+            {errors.email && <p className='login-error' id='login-email-error'>{errors.email.message}</p>}
+          </div>
+          <div className="public-login__field">
+            <label htmlFor="login-password">Contraseña</label>
+            <input
+              type="password"
+              id='login-password'
+              autoComplete='current-password'
+              placeholder="Ingresa tu contraseña"
+              aria-invalid={errors.password ? true : undefined}
+              aria-describedby={errors.password ? 'login-password-error' : undefined}
+              {...register('password')}
+            />
+            {errors.password && <p className='login-error' id='login-password-error'>{errors.password.message}</p>}
+          </div>
+          <button className="public-login__submit" type='submit' disabled={isSubmitting}>
+            {isSubmitting ? 'Ingresando…' : 'Ingresar al sistema'}
+            {!isSubmitting && <span aria-hidden="true">→</span>}
+          </button>
+          <p className="public-login__security"><span aria-hidden="true">▣</span> Tus credenciales se transmiten de forma segura.</p>
+        </form>
+      </section>
+    </main>
   )
 }
 

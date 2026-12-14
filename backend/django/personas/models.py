@@ -2,14 +2,6 @@ from django.db import models
 
 from personas.esquema import tabla_content
 
-
-"""
-Será que me haces lo siguiente para django y el panel de administrador hecho en react:
-- Que solo pueda existir un solo administrador y que si ya hay uno, que al dar click en "+ Crear Usuario" no aparezca administrador
-- En el formulario de crear usuario que en lugar de los campos de "Nombre", "Apellido" y "Usuario" que haya una lista desplegable que permita elegir el militar y que haya otro boton que diga agregar militar y rellenas los datos con sus 2 nombres (primero y segundo, recuerda que el segundo puede quedarse en blanco) y sus 2 apellidos (materno y paterno) y que el input de rango sea una lista desplegable que muestre todos los rangos
-
-"""
-
 class Grupo(models.Model):
     nombre = models.CharField(max_length=3, null=False, blank=False)
 
