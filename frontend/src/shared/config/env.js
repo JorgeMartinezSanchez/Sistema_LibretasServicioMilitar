@@ -7,7 +7,7 @@ export const FLASK_URL = import.meta.env.VITE_FLASK_URL;
 // SUPERVISOR que inician sesión en la app principal se redirigen aquí.
 export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL ?? "http://localhost:5174";
 
-// ¿De dónde salen los datos? (ver frontend/.env.example)
+// ¿De dónde salen los datos? (ver las variables VITE_* del .env raíz)
 //  - VITE_USE_MOCKS=true                -> backend falso en memoria (shared/api/mock)
 //  - VITE_USE_MOCKS=false sin URL       -> Django real por el proxy de Vite (/api -> localhost:8000)
 //  - VITE_DJANGO_URL=https://...        -> Django real en esa URL (producción / Docker)

@@ -17,7 +17,7 @@ def create_app(config_class=Config):
     app.config.from_object(config_class)
     for key in ("AUTH0_DOMAIN", "AUTH0_AUDIENCE", "AUTH0_CLIENT_ID", "AUTH0_CLIENT_SECRET"):
         if not app.config[key]:
-            raise RuntimeError(f"{key} is not set. Copy .env.example to .env and fill in your Auth0 values.")
+            raise RuntimeError(f"{key} is not set. Configure it in the root .env file.")
     
     if app.config["BEHIND_PROXY"]:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)

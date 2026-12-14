@@ -44,9 +44,9 @@ python manage.py runserver 8000
 python manage.py test                    # tests
 ```
 
-Para que el frontend use este backend, crea `frontend/.env.local` con
-`VITE_USE_MOCKS=false` y levanta `npm run dev` y `npm run dev:admin`: Vite
-reenvía `/api` a `localhost:8000`.
+Para que el frontend use este backend, configura `VITE_USE_MOCKS=false` en el
+`.env` de la raíz y levanta los servicios con `docker-compose.dev.yml`: Vite
+reenvía `/api` a Django y `/flask` a Flask.
 
 El superusuario debe referenciar un registro existente de `content.militar`.
 El manager personalizado valida que se proporcione `militar_id` al crearlo.

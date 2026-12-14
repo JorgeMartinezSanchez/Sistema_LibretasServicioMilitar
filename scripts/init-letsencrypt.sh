@@ -10,14 +10,14 @@
 #   1. Los registros DNS (tipo A) de dominio, admin., backend. y servicios.
 #      deben apuntar a la IP del servidor.
 #   2. Los puertos 80 y 443 deben estar abiertos en el firewall.
-#   3. Debe existir el archivo .env con DOMAIN y CERTBOT_EMAIL.
+#   3. Debe existir el archivo .env con DOMAIN y CERTBOT_EMAIL configurados.
 # =====================================================================
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 if [ ! -f .env ]; then
-  echo "ERROR: falta el archivo .env (copia .env.example)" >&2
+  echo "ERROR: falta el archivo .env en la raíz del proyecto" >&2
   exit 1
 fi
 set -a; source .env; set +a

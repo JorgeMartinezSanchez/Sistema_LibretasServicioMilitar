@@ -56,7 +56,7 @@ Toda la comunicación pasa por `src/shared/api/httpClient.js`:
 - `flaskApi`: igual pero sin CSRF, para `servicios.dominio.com`.
 - `createHttpClient({ baseUrl })`: por si hace falta otro backend.
 
-De dónde salen los datos se elige con variables de entorno (ver `.env.example`):
+De dónde salen los datos se elige con variables de entorno del `.env` raíz:
 
 | Configuración | Resultado |
 |---|---|
@@ -64,7 +64,7 @@ De dónde salen los datos se elige con variables de entorno (ver `.env.example`)
 | `VITE_USE_MOCKS=false` | Django real vía proxy de Vite: `/api` → `localhost:8000`, `/flask` → `localhost:5000` |
 | `VITE_DJANGO_URL=https://…` | Django real en esa URL (Docker / producción) |
 
-Recomendado en desarrollo: `VITE_USE_MOCKS=false` en `frontend/.env.local`,
+Recomendado en desarrollo: `VITE_USE_MOCKS=false` en el `.env` raíz,
 `python manage.py runserver` en el puerto 8000 y `npm run dev` /
 `npm run dev:admin`. Con el proxy no hace falta CORS. Mientras se usa el mock,
 el panel muestra la etiqueta **"Datos de prueba"**.

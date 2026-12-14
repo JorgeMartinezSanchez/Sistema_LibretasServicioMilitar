@@ -58,10 +58,12 @@ services:
   frontend:
     build:
       context: ./frontend
-      target: dev
+      dockerfile: Dockerfile.dev
     command: npx vite --host 0.0.0.0 --port 5173 --strictPort
     environment: &vite-env
+      VITE_APP: ${FRONTEND_APP:-main}
       VITE_USE_MOCKS: ${VITE_USE_MOCKS}
+      VITE_MOCK_ERROR_RATE: ${VITE_MOCK_ERROR_RATE:-0}
       VITE_ADMIN_URL: ${VITE_ADMIN_URL}
       DEV_DJANGO_TARGET: ${DEV_DJANGO_TARGET}
       DEV_FLASK_TARGET: ${DEV_FLASK_TARGET}
@@ -78,9 +80,11 @@ services:
   admin:
     build:
       context: ./frontend
-      target: dev
+      dockerfile: Dockerfile.dev
     command: npx vite --mode admin --host 0.0.0.0 --port 5174 --strictPort
-    environment: *vite-env
+    environment:
+      <<: *vite-env
+      VITE_APP: ${ADMIN_APP:-admin}
     ports:
       - "${ADMIN_PORT}:5174"
     volumes:
