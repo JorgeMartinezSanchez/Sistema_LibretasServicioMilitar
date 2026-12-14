@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from .responsabilidad import Responsabilidad
-from ...models import EstadoLibreta, Libreta
+from ...models import EstadoLibreta, Libreta, Solicitante
 from sqlalchemy import or_
 from ...errors import StrategyPatternError
 from typing import TYPE_CHECKING
@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
   from ...repository.libreta_repository import LibretaRepository
   from ...repository.tipo_libreta_repository import TipoLibretaRepository
+  from ...repository.solicitante_repository import SolicitanteRepository
 
 class ResponsabilidadRecepcionista(Responsabilidad):
 
