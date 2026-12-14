@@ -5,6 +5,13 @@ from ..repository import GrupoRepository, SolicitanteRepository
 from ..dtos.solicitante_dtos import SolicitanteDTO_Input, SolicitanteDTO_Output
 from ..errors import BusinessRuleError, NotFoundError
 from .services import Services
+from ..strategy.responsabilidad import (
+    Responsabilidad,
+    ResponsabilidadEntregador,
+    ResponsabilidadRecepcionista,
+    ResponsabilidadRegistrador,
+    ResponsabilidadSupervisor
+)
 
 logger = logging.getLogger(__name__)
 
@@ -12,6 +19,13 @@ class SolicitanteService(Services):
     def __init__(self, solicitante_repo: SolicitanteRepository, grupo_repo: GrupoRepository):
         super().__init__(solicitante_repo)
         self.grupo_repo = grupo_repo
+
+        self.strategy: dict[str, Responsabilidad] = {
+            "registrador": ResponsabilidadRegistrador(),
+            "recepcionista": ResponsabilidadRecepcionista(),
+            "entregador": ResponsabilidadEntregador(),
+            "supervisor": ResponsabilidadSupervisor()
+        }
 
     def get_solicitantes_sin_libreta(self) -> list[SolicitanteDTO_Output]:
         try:
@@ -50,13 +64,16 @@ class SolicitanteService(Services):
         finally:
             self.repo.close()
 
-    def create_solicitante(self, datos: SolicitanteDTO_Input) -> SolicitanteDTO_Output:
+    def create_solicitante(self, user_role, datos: SolicitanteDTO_Input) -> SolicitanteDTO_Output:
         try:
+            strategy: Responsabilidad = self.strategy.get(user_role)
+            if strategy is None:
+                raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
             grupo = self.grupo_repo.getOne(datos.grupo_id)
             if grupo is None:
                 raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
             valores = self._validar_datos(datos)
-            solicitante = self.repo.create(Solicitante(**valores))
+            solicitante = strategy.registrar_solicitante(valores, self.repo)
             self.repo.commit()
             return self._to_dto(solicitante)
         except BusinessRuleError:

@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, g, jsonify
 
 from ..auth import require_auth
 from ..dtos.solicitante_dtos import SolicitanteDTO_Input
@@ -33,7 +33,11 @@ def get_solicitante(solicitante_id: int):
 @document("Crear solicitante", "Solicitantes", body=SOLICITANTE_BODY, success=201)
 @require_auth
 def create_solicitante():
-    resultado = service("solicitante").create_solicitante(parse_dto(SolicitanteDTO_Input))
+    rol = (g.current_user.role or "").lower()
+    resultado = service("solicitante").create_solicitante(
+        rol,
+        parse_dto(SolicitanteDTO_Input),
+    )
     return jsonify(to_json(resultado)), 201
 
 

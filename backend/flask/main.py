@@ -10,7 +10,7 @@ from .repository import (
     SolicitanteRepository,
     TipoLibretaRepository,
 )
-from .routes import grupo_bp, libreta_bp, militar_bp, solicitante_bp, tipo_libreta_bp
+from .routes import grupo_bp, libreta_bp, militar_bp, solicitante_bp, tipo_libreta_bp, usuarios_bp
 from .services import (
     GrupoService,
     LibretaService,
@@ -83,7 +83,7 @@ app.extensions["service_factories"] = {
     "tipo_libreta": crear_tipo_libreta_service,
 }
 
-for blueprint in (libreta_bp, grupo_bp, militar_bp, solicitante_bp, tipo_libreta_bp):
+for blueprint in (libreta_bp, grupo_bp, militar_bp, solicitante_bp, tipo_libreta_bp, usuarios_bp):
     app.register_blueprint(blueprint)
 
 if __name__ == '__main__':

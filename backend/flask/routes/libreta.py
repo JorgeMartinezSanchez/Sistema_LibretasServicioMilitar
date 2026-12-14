@@ -29,7 +29,11 @@ def get_libreta(libreta_id: int):
 @document("Crear libreta", "Libretas", body=LIBRETA_BODY, success=201)
 @require_auth
 def create_libreta():
-    resultado = service("libreta").create_libreta(parse_dto(LibretaDTO_Input))
+    rol = (g.current_user.role or "").lower()
+    resultado = service("libreta").create_libreta(
+        rol,
+        parse_dto(LibretaDTO_Input),
+    )
     return jsonify(to_json(resultado)), 201
 
 
@@ -62,7 +66,12 @@ def set_revisado_y_nro(libreta_id: int):
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or not isinstance(payload.get("numero"), str):
         raise BadRequest("El cuerpo debe incluir el campo de texto 'numero'.")
-    resultado = service("libreta").set_revisado_y_nro_libreta(libreta_id, payload["numero"])
+    rol = (g.current_user.role or "").lower()
+    resultado = service("libreta").set_revisado_y_nro_libreta(
+        libreta_id,
+        payload["numero"],
+        rol,
+    )
     return jsonify(to_json(resultado))
 
 

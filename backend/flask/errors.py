@@ -23,6 +23,10 @@ def register_error_handlers(app):
     def regla_de_negocio(error):
         return error_json("regla_de_negocio", str(error), 400)
 
+    @app.errorhandler(StrategyPatternError)
+    def accion_no_permitida_para_el_rol(error):
+        return error_json("accion_no_permitida", str(error), 403)
+
     @app.errorhandler(HTTPException)
     def error_http(error):
         # 404 de una URL que no existe, 405 de un método no permitido, etc.

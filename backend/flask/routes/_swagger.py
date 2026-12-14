@@ -1,7 +1,7 @@
 from flasgger import swag_from
 
 
-def document(summary, tag, body=None, path_parameter=None, success=200):
+def document(summary, tag, body=None, path_parameter=None, success=200, auth_required=True):
     """Documenta una operación y le agrega los parámetros JSON o de ruta."""
     parameters = []
     if path_parameter:
@@ -19,7 +19,7 @@ def document(summary, tag, body=None, path_parameter=None, success=200):
             "required": True,
             "schema": body,
         })
-    return swag_from({
+    spec = {
         "tags": [tag],
         "summary": summary,
         "parameters": parameters,
@@ -29,7 +29,10 @@ def document(summary, tag, body=None, path_parameter=None, success=200):
             "401": {"description": "Falta un JWT válido."},
             "404": {"description": "El recurso solicitado no existe."},
         },
-    })
+    }
+    if not auth_required:
+        spec["security"] = []
+    return swag_from(spec)
 
 
 GRUPO_BODY = {

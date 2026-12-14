@@ -61,13 +61,16 @@ class LibretaService(Services):
         finally:
             self.repo.close()
 
-    def create_libreta(self, input_libreta: LibretaDTO_Input) -> LibretaDTO_Output:
+    def create_libreta(self, user_role, input_libreta: LibretaDTO_Input) -> LibretaDTO_Output:
         try:
+            strategy: Responsabilidad = self.strategy.get(user_role)
             grupo: Grupo | None = self.grupo_repo.getOne(input_libreta.grupo_id)
             solicitante: Solicitante | None = self.solicitante_repo.getOne(input_libreta.solicitante_id)
             militar: Militar | None = self.militar_repo.getOne(input_libreta.militar_id)
             tipo_libreta: TipoLibreta | None = self.tipo_libreta_repo.getOne(input_libreta.tipo_libreta_id)
 
+            if strategy is None:
+                raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
             if grupo is None:
                 raise NotFoundError(f"No existe el grupo id={input_libreta.grupo_id}.")
             if solicitante is None:
@@ -94,7 +97,7 @@ class LibretaService(Services):
                 grupo=grupo.nombre,
             )
 
-            creada = self.repo.create(new_libreta)
+            creada = strategy.registrar_libretas(new_libreta, self.repo)
             self.repo.commit()
             return self._to_dto(creada)
         except BusinessRuleError:
@@ -182,15 +185,24 @@ class LibretaService(Services):
         finally:
             self.repo.close()
 
-    def set_revisado_y_nro_libreta(self, libreta_id, nro_libreta: str) -> LibretaDTO_Output:
+    def set_revisado_y_nro_libreta(self, libreta_id, nro_libreta: str, user_role) -> LibretaDTO_Output:
         try:
+            strategy: Responsabilidad = self.strategy.get(user_role)
+            if strategy is None:
+                raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
+
             libreta: Libreta | None = self.repo.getOne(libreta_id)
             if libreta is None:
                 raise NotFoundError("No se encontró la libreta.")
 
             if len(nro_libreta) > 5:
                 raise BusinessRuleError("El número de libreta no puede superar 5 caracteres.")
-            self.repo.update(libreta, numero=nro_libreta, estado=EstadoLibreta.REVISADO)
+            libreta = self.repo.set_revisado(
+                strategy,
+                libreta_id,
+                nro_libreta,
+                EstadoLibreta.REVISADO,
+            )
             self.repo.commit()
             return self._to_dto(libreta)
         except BusinessRuleError:

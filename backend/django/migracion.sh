@@ -15,4 +15,7 @@ python manage.py cargar_datos
 echo "==> Asegurando el superusuario inicial..."
 python manage.py init_superuser
 
+echo "==> Asegurando una cuenta inicial para cada rol..."
+python manage.py crear_usuarios
+
 exec "$@"

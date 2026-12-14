@@ -3,11 +3,12 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
-from ...models import Libreta, EstadoLibreta
+from ...models import Libreta, EstadoLibreta, Solicitante
 
 if TYPE_CHECKING:
     from ...repository.libreta_repository import LibretaRepository
     from ...repository.tipo_libreta_repository import TipoLibretaRepository
+    from ...repository.solicitante_repository import SolicitanteRepository
 
 class Responsabilidad(ABC):
 
@@ -29,4 +30,19 @@ class Responsabilidad(ABC):
       numero_libreta: str,
       estado: EstadoLibreta,
   ) -> Libreta | None:
+    pass
+
+  @abstractmethod
+  def registrar_libretas(
+      self,
+      new_libreta: Libreta
+  ) -> Libreta | None:
+    pass
+
+  @abstractmethod
+  def registrar_solicitante(
+      self,
+      new_solicitante: Solicitante,
+      repoSolicitante: SolicitanteRepository
+  ) -> Solicitante | None:
     pass

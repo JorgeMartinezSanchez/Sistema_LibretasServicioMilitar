@@ -12,7 +12,10 @@ python manage.py migrate --noinput
 echo "==> Cargando datos de prueba (solo si content.libreta está vacía)..."
 python manage.py cargar_datos
 
-echo "==> Crear super usuario"
+echo "==> Asegurando el superusuario inicial..."
 python manage.py init_superuser
+
+echo "==> Asegurando una cuenta inicial para cada rol..."
+python manage.py crear_usuarios
 
 exec "$@"

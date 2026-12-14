@@ -24,7 +24,7 @@ class ResponsabilidadRecepcionista(Responsabilidad):
   def get_parte(self,
                 libretaRepo: LibretaRepository,
                 tipoLibretaRepo: TipoLibretaRepository) -> dict[str, dict[str, int]]:
-    raise StrategyPatternError("Metodo \"get_parte\" no corresponde a Recepcionista.")
+    raise StrategyPatternError("Metodo get_parte no corresponde a Recepcionista.")
 
   def set_revisado(
       self,
@@ -41,3 +41,17 @@ class ResponsabilidadRecepcionista(Responsabilidad):
       libreta.estado = estado
       db_session.flush()
       return libreta
+
+  def registrar_libretas(
+      self,
+      new_libreta: Libreta,
+      repoLibreta: LibretaRepository
+  ) -> Libreta | None:
+    raise StrategyPatternError("Metodo registrar no corresponde a Recepcionista.")
+
+  def registrar_solicitante(
+      self,
+      new_solicitante: Solicitante,
+      repoSolicitante: SolicitanteRepository
+  ):
+    raise StrategyPatternError("Metodo registrar_solicitante no corresponde a Recepcionista")

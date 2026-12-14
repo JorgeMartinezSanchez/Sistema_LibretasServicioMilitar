@@ -20,20 +20,23 @@ class ResponsabilidadSupervisor(Responsabilidad):
                 tipoLibretaRepo: TipoLibretaRepository) -> dict[str, dict[str, int]]:
     parte: dict[str, dict[str, int]] = {}
 
-    tipos_de_libretas: list[TipoLibreta] | None = tipoLibretaRepo.getAll()
-    
+    tipos_de_libretas: list[TipoLibreta] = tipoLibretaRepo.getAll()
+
     for tl in tipos_de_libretas:
+      resumen_tipo: dict[str, int] = {}
       for estado in EstadoLibreta:
-        tl_estado_total: int = libretaRepo.getTotalLibretasByEstadoAndType(tl.nombre, estado)
-        parte[tl.nombre] = {estado.value: tl_estado_total}
+        resumen_tipo[estado.value] = libretaRepo.getTotalLibretasByEstadoAndType(
+            tl.nombre,
+            estado,
+        )
+      resumen_tipo["total"] = libretaRepo.getTotalLibretas(tl.nombre)
+      parte[tl.nombre] = resumen_tipo
 
-    for tl in parte.keys():
-      tl_total: int = libretaRepo.getTotalLibretas(tl)
-      parte[tl] = {"total": tl_total}
-
+    resumen_total: dict[str, int] = {}
     for estado in EstadoLibreta:
-      estado_total: int = libretaRepo.getTotalLibretasByEstado(estado)
-      parte["total"] = {estado.value: estado_total}
+      resumen_total[estado.value] = libretaRepo.getTotalLibretasByEstado(estado)
+    resumen_total["total"] = sum(resumen_total.values())
+    parte["total"] = resumen_total
 
     return parte
 
@@ -44,5 +47,18 @@ class ResponsabilidadSupervisor(Responsabilidad):
       numero_libreta: str,
       estado: EstadoLibreta,
   ) -> Libreta | None:
-    raise StrategyPatternError("Metodo \"set_revisado\" no corresponde a Supervisador.")
-    
+    raise StrategyPatternError("Metodo set_revisado no corresponde a Supervisador.")
+
+  def registrar_libretas(
+      self,
+      new_libreta: Libreta,
+      repoLibreta: LibretaRepository
+  ) -> Libreta | None:
+    raise StrategyPatternError("Metodo registrar_libretas no corresponde a Supervisador.")
+
+  def registrar_solicitante(
+      self,
+      new_solicitante: Solicitante,
+      repoSolicitante: SolicitanteRepository
+  ):
+    raise StrategyPatternError("Metodo registrar_solicitante no corresponde a Supervisador.")
