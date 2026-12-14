@@ -10,8 +10,14 @@ from .repository import (
     SolicitanteRepository,
     TipoLibretaRepository,
 )
-from .routes import libreta_bp
-from .services import LibretaService
+from .routes import grupo_bp, libreta_bp, militar_bp, solicitante_bp, tipo_libreta_bp
+from .services import (
+    GrupoService,
+    LibretaService,
+    MilitarService,
+    SolicitanteService,
+    TipoLibretaService,
+)
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -32,8 +38,37 @@ def crear_libreta_service():
     )
 
 
+def crear_grupo_service():
+    return GrupoService(GrupoRepository(db.session))
+
+
+def crear_militar_service():
+    return MilitarService(MilitarRepository(db.session))
+
+
+def crear_solicitante_service():
+    session = db.session
+    return SolicitanteService(
+        solicitante_repo=SolicitanteRepository(session),
+        grupo_repo=GrupoRepository(session),
+    )
+
+
+def crear_tipo_libreta_service():
+    return TipoLibretaService(TipoLibretaRepository(db.session))
+
+
 app.extensions["libreta_service_factory"] = crear_libreta_service
-app.register_blueprint(libreta_bp)
+app.extensions["service_factories"] = {
+    "libreta": crear_libreta_service,
+    "grupo": crear_grupo_service,
+    "militar": crear_militar_service,
+    "solicitante": crear_solicitante_service,
+    "tipo_libreta": crear_tipo_libreta_service,
+}
+
+for blueprint in (libreta_bp, grupo_bp, militar_bp, solicitante_bp, tipo_libreta_bp):
+    app.register_blueprint(blueprint)
 
 if __name__ == '__main__':
     app.run(debug=True)
