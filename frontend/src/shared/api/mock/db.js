@@ -144,6 +144,11 @@ export function getDb() {
     const users = buildUsers(rand, 5000);
     db = {
       users,
+      ranks: ["Coronel", "Teniente Coronel", "Mayor", "Capitán", "Teniente", "Subteniente", "Suboficial Mayor", "Suboficial Primero", "Suboficial Segundo", "Sargento Primero", "Sargento Segundo"].map((nombre, i) => ({ id: i + 1, nombre })),
+      militaries: [
+        { id: 1, rango: "Coronel", nombre_completo: "Jorge Martinez Padilla", persona: { primer_nombre: "Jorge", segundo_nombre: "", apellido_paterno: "Martinez", apellido_materno: "Padilla" } },
+        { id: 2, rango: "Mayor", nombre_completo: "Ismael Nicolás Copa Colque", persona: { primer_nombre: "Ismael", segundo_nombre: "Nicolás", apellido_paterno: "Copa", apellido_materno: "Colque" } },
+      ],
       audit: buildAudit(rand, users, 20000),
       libretas: buildLibretaCounts(rand),
     };

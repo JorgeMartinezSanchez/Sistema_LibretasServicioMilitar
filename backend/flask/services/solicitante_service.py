@@ -1,7 +1,7 @@
 import logging
 
-from ..models import Solicitante
-from ..repository import GrupoRepository, SolicitanteRepository
+from ..models import Persona, Solicitante
+from ..repository import GrupoRepository, PersonaRepository, SolicitanteRepository
 from ..dtos.solicitante_dtos import SolicitanteDTO_Input, SolicitanteDTO_Output
 from ..errors import BusinessRuleError, NotFoundError
 from .services import Services
@@ -16,9 +16,15 @@ from ..strategy.responsabilidad import (
 logger = logging.getLogger(__name__)
 
 class SolicitanteService(Services):
-    def __init__(self, solicitante_repo: SolicitanteRepository, grupo_repo: GrupoRepository):
+    def __init__(
+        self,
+        solicitante_repo: SolicitanteRepository,
+        grupo_repo: GrupoRepository,
+        persona_repo: PersonaRepository,
+    ):
         super().__init__(solicitante_repo)
         self.grupo_repo = grupo_repo
+        self.persona_repo = persona_repo
 
         self.strategy: dict[str, Responsabilidad] = {
             "registrador": ResponsabilidadRegistrador(),
@@ -73,7 +79,10 @@ class SolicitanteService(Services):
             if grupo is None:
                 raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
             valores = self._validar_datos(datos)
-            solicitante = strategy.registrar_solicitante(valores, self.repo)
+            nombre = self._extraer_persona(valores)
+            solicitante = Solicitante(**valores)
+            solicitante.persona = Persona(**nombre, solicitante=solicitante)
+            solicitante = strategy.registrar_solicitante(solicitante, self.repo)
             self.repo.commit()
             return self._to_dto(solicitante)
         except BusinessRuleError:
@@ -98,7 +107,14 @@ class SolicitanteService(Services):
             grupo = self.grupo_repo.getOne(datos.grupo_id)
             if grupo is None:
                 raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
-            self.repo.update(solicitante, **self._validar_datos(datos))
+            valores = self._validar_datos(datos)
+            nombre = self._extraer_persona(valores)
+            persona = self.persona_repo.get_by_solicitante_id(solicitante_id)
+            if persona is None:
+                self.persona_repo.create(Persona(**nombre, solicitante=solicitante))
+            else:
+                self.persona_repo.update(persona, **nombre)
+            self.repo.update(solicitante, **valores)
             self.repo.commit()
             return self._to_dto(solicitante)
         except BusinessRuleError:
@@ -119,6 +135,12 @@ class SolicitanteService(Services):
             if solicitante.libreta is not None:
                 raise BusinessRuleError("No se puede eliminar un solicitante que ya tiene libreta.")
             resultado = self._to_dto(solicitante)
+            persona = self.persona_repo.get_by_solicitante_id(solicitante_id)
+            if persona is not None:
+                if persona.militar_id is not None:
+                    self.persona_repo.update(persona, solicitante=None)
+                else:
+                    self.persona_repo.delete(persona)
             self.repo.delete(solicitante)
             self.repo.commit()
             return resultado
@@ -136,7 +158,7 @@ class SolicitanteService(Services):
     def _validar_datos(datos: SolicitanteDTO_Input) -> dict:
         valores = {
             "primer_nombre": datos.primer_nombre.strip(),
-            "segundo_nombre": datos.segundo_nombre.strip() if datos.segundo_nombre else None,
+            "segundo_nombre": datos.segundo_nombre.strip() if datos.segundo_nombre else "",
             "apellido_paterno": datos.apellido_paterno.strip(),
             "apellido_materno": datos.apellido_materno.strip(),
             "grupo_sanguineo": datos.grupo_sanguineo.strip(),
@@ -157,15 +179,22 @@ class SolicitanteService(Services):
 
     @staticmethod
     def _to_dto(solicitante: Solicitante) -> SolicitanteDTO_Output:
+        persona = solicitante.persona
         return SolicitanteDTO_Output(
             id=solicitante.id,
-            primer_nombre=solicitante.primer_nombre,
-            segundo_nombre=solicitante.segundo_nombre,
-            apellido_paterno=solicitante.apellido_paterno,
-            apellido_materno=solicitante.apellido_materno,
+            primer_nombre=persona.primer_nombre,
+            segundo_nombre=persona.segundo_nombre,
+            apellido_paterno=persona.apellido_paterno,
+            apellido_materno=persona.apellido_materno,
             grupo_sanguineo=solicitante.grupo_sanguineo,
             estatura=solicitante.estatura,
             edad=solicitante.edad,
             peso=solicitante.peso,
             grupo_id=solicitante.grupo_id,
         )
+
+    @staticmethod
+    def _extraer_persona(valores: dict) -> dict:
+        return {campo: valores.pop(campo) for campo in (
+            "primer_nombre", "segundo_nombre", "apellido_paterno", "apellido_materno"
+        )}

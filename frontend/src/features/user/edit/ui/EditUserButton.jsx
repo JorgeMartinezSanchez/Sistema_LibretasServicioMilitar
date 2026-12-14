@@ -65,10 +65,11 @@ export function EditUserButton({ user }) {
           <p style={{ margin: 0 }}>
             <strong>{user.username}</strong> · {user.email}
           </p>
-          <Field label="Rol" error={errors.role?.message}>
+          <Field label="Rol" error={errors.role?.message} hint={user.role === "ADMIN" ? "El único administrador no puede reasignarse desde este formulario." : undefined}>
             {(a11y) => (
-              <select {...a11y} {...register("role")}>
-                {ROLE_OPTIONS.map((r) => (
+              <select {...a11y} {...register("role")} disabled={user.role === "ADMIN"}>
+                {user.role === "ADMIN" && <option value="ADMIN">Administrador</option>}
+                {ROLE_OPTIONS.filter((r) => r.value !== "ADMIN").map((r) => (
                   <option key={r.value} value={r.value}>
                     {r.label}
                   </option>

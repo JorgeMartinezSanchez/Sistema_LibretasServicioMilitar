@@ -163,26 +163,61 @@ const routes = [
     },
   },
   {
+    method: "GET",
+    path: /^\/api\/rangos\/$/,
+    handler: () => { requireRole("ADMIN"); return getDb().ranks; },
+  },
+  {
+    method: "GET",
+    path: /^\/api\/militares\/$/,
+    handler: ({ params }) => {
+      requireRole("ADMIN");
+      const q = normalizeText(params.q ?? "");
+      return getDb().militaries.filter((m) => normalizeText(`${m.nombre_completo} ${m.rango}`).includes(q)).slice(0, 100);
+    },
+  },
+  {
+    method: "POST",
+    path: /^\/api\/militares\/$/,
+    handler: ({ body }) => {
+      requireRole("ADMIN");
+      const { militaries, ranks } = getDb();
+      const rank = ranks.find((item) => item.id === Number(body.rango_id));
+      if (!rank) fail(400, { rango_id: ["Selecciona un rango válido."] });
+      const item = { id: militaries.length + 1, rango: rank.nombre, persona: {
+        primer_nombre: body.primer_nombre, segundo_nombre: body.segundo_nombre || "",
+        apellido_paterno: body.apellido_paterno, apellido_materno: body.apellido_materno,
+      } };
+      item.nombre_completo = `${body.primer_nombre} ${body.segundo_nombre || ""} ${body.apellido_paterno} ${body.apellido_materno}`.replace(/\s+/g, " ").trim();
+      militaries.push(item);
+      return item;
+    },
+  },
+  {
     method: "POST",
     path: /^\/api\/users\/$/,
     handler: ({ body }) => {
       const actor = requireRole("ADMIN");
-      validateUser(body);
+      const payload = { ...body, username: body.username || String(body.email ?? "").split("@", 1)[0] };
+      validateUser(payload);
       const { users } = getDb();
+      if (payload.role === "ADMIN" && users.some((u) => u.role === "ADMIN")) fail(400, { role: ["Ya existe un administrador."] });
+      const persona = getDb().militaries.find((m) => m.id === Number(body.militar))?.persona;
+      const username = payload.username;
       const user = {
         id: Math.max(...users.map((u) => u.id)) + 1,
-        username: body.username,
-        first_name: body.first_name ?? "",
-        last_name: body.last_name ?? "",
-        full_name: `${body.first_name ?? ""} ${body.last_name ?? ""}`.trim(),
-        email: body.email,
-        role: body.role,
+        username,
+        first_name: persona ? `${persona.primer_nombre} ${persona.segundo_nombre}`.trim() : body.first_name ?? "",
+        last_name: persona ? `${persona.apellido_paterno} ${persona.apellido_materno}`.trim() : body.last_name ?? "",
+        full_name: persona ? `${persona.primer_nombre} ${persona.segundo_nombre} ${persona.apellido_paterno} ${persona.apellido_materno}`.trim() : `${body.first_name ?? ""} ${body.last_name ?? ""}`.trim(),
+        email: payload.email,
+        role: payload.role,
         is_active: body.is_active ?? true,
         date_joined: new Date().toISOString(),
         last_login: null,
       };
       users.unshift(user);
-      if (body.password) DEMO_PASSWORDS[user.email] = body.password; // así puede iniciar sesión en el mock
+      if (payload.password) DEMO_PASSWORDS[user.email] = payload.password; // así puede iniciar sesión en el mock
       addAudit(actor, "CREATE", "Usuario", user.id, `Usuario ${user.username} creado con rol ${user.role}`);
       return user;
     },
@@ -194,6 +229,8 @@ const routes = [
       const actor = requireRole("ADMIN");
       const user = getDb().users.find((u) => u.id === Number(match[1]));
       if (!user) fail(404, { detail: "Usuario no encontrado." });
+      if (body.role === "ADMIN" && user.role !== "ADMIN")
+        fail(400, { role: ["Ya existe un administrador; no puedes asignar ese rol a otra cuenta."] });
       if (user.id === actor.id && (body.role && body.role !== "ADMIN" || body.is_active === false))
         fail(400, { detail: "No puedes quitarte el rol de administrador ni desactivar tu propia cuenta." });
       validateUser(body, { partial: true, excludeId: user.id });

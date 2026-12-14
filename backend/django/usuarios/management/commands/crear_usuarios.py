@@ -39,7 +39,7 @@ def sin_tildes(texto):
 
 def elegir_militar(rol, grado):
     """El primer militar del grado que sea de este rol o esté libre."""
-    for militar in Militar.objects.filter(rango=grado).order_by("id").iterator():
+    for militar in Militar.objects.filter(rango__nombre=grado).select_related("persona", "rango").order_by("id").iterator():
         dueno = Usuario.objects.filter(militar=militar).first()
         if dueno is None or dueno.role == rol:
             return militar, dueno
@@ -74,7 +74,8 @@ class Command(BaseCommand):
 
         for rol, grado, clave, correo_antiguo in CUENTAS:
             militar, usuario = elegir_militar(rol, grado)
-            base = sin_tildes(f"{militar.primer_nombre}.{militar.apellido_paterno}")
+            persona = militar.persona
+            base = sin_tildes(f"{persona.primer_nombre}.{persona.apellido_paterno}")
             if usuario is None:
                 # La cuenta ya existía pero quedó sin militar (p. ej. tras cargar_datos --forzar).
                 usuario = Usuario.objects.filter(email=f"{base}@{DOMINIO}", militar__isnull=True).first()
@@ -89,8 +90,8 @@ class Command(BaseCommand):
             usuario.militar = militar
             usuario.username = username
             usuario.email = email
-            usuario.first_name = f"{militar.primer_nombre} {militar.segundo_nombre}".strip()
-            usuario.last_name = f"{militar.apellido_paterno} {militar.apellido_materno}".strip()
+            usuario.first_name = f"{persona.primer_nombre} {persona.segundo_nombre}".strip()
+            usuario.last_name = f"{persona.apellido_paterno} {persona.apellido_materno}".strip()
             usuario.role = rol
             usuario.is_active = True
             if nuevo or reiniciar_claves or antiguo == correo_antiguo:
@@ -103,5 +104,5 @@ class Command(BaseCommand):
             accion = "Creado" if nuevo else ("Convertido" if antiguo == correo_antiguo else "Actualizado")
             self.stdout.write(
                 f"{accion}: {email} / {mostrar_clave}  {rol}  "
-                f"{militar.rango} {usuario.get_full_name()} (militar_id={militar.id})"
+                f"{militar.rango.nombre} {usuario.get_full_name()} (militar_id={militar.id})"
             )

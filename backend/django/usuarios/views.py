@@ -1,6 +1,6 @@
 from django.contrib.auth import user_logged_in
 from django.db import transaction
-from django.db.models import Value
+from django.db.models import Q, Value
 from django.db.models.functions import Concat
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
@@ -11,12 +11,21 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from auditoria.servicio import registrar_creacion_usuario, registrar_edicion_usuario, registrar_logout
+from personas.models import Militar, Rango
 
 from .authentication import delete_jwt_cookie, set_jwt_cookie, usuario_de_la_cookie
 from .filters import UsuarioFilter
 from .models import Usuario
 from .permissions import EsAdmin
-from .serializers import CrearUsuarioSerializer, EditarUsuarioSerializer, LoginSerializer, UsuarioSerializer
+from .serializers import (
+    CrearMilitarSerializer,
+    CrearUsuarioSerializer,
+    EditarUsuarioSerializer,
+    LoginSerializer,
+    MilitarOpcionSerializer,
+    RangoOpcionSerializer,
+    UsuarioSerializer,
+)
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
@@ -67,6 +76,38 @@ class MeView(APIView):
 
     def get(self, request):
         return Response(UsuarioSerializer(request.user).data)
+
+
+class RangosView(APIView):
+    permission_classes = [EsAdmin]
+
+    def get(self, request):
+        return Response(RangoOpcionSerializer(Rango.objects.order_by("nombre"), many=True).data)
+
+
+class MilitaresDisponiblesView(APIView):
+    permission_classes = [EsAdmin]
+
+    def get(self, request):
+        militares = Militar.objects.filter(usuario__isnull=True, persona__isnull=False).select_related("persona", "rango")
+        busqueda = request.query_params.get("q", "").strip()
+        if busqueda:
+            for termino in busqueda.split():
+                militares = militares.filter(
+                    Q(persona__primer_nombre__icontains=termino)
+                    | Q(persona__segundo_nombre__icontains=termino)
+                    | Q(persona__apellido_paterno__icontains=termino)
+                    | Q(persona__apellido_materno__icontains=termino)
+                )
+        militares = militares.order_by("id")[:100]
+        return Response(MilitarOpcionSerializer(militares, many=True).data)
+
+    @transaction.atomic
+    def post(self, request):
+        serializer = CrearMilitarSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        militar = serializer.save()
+        return Response(MilitarOpcionSerializer(militar).data, status=status.HTTP_201_CREATED)
 
 
 class UsuarioViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.RetrieveModelMixin,

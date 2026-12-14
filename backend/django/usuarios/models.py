@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
+from django.db.models import Q
 
 
 class Rol(models.TextChoices):
@@ -46,6 +47,13 @@ class Usuario(AbstractUser):
         verbose_name = "usuario"
         verbose_name_plural = "usuarios"
         ordering = ["-date_joined"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["role"],
+                condition=Q(role=Rol.ADMIN),
+                name="un_solo_usuario_admin",
+            ),
+        ]
 
     @property
     def full_name(self):

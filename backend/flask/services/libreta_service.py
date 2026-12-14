@@ -249,12 +249,13 @@ class LibretaService(Services):
 
     @staticmethod
     def _to_dto(libreta: Libreta) -> LibretaDTO_Output:
+        persona = libreta.solicitante.persona
         return LibretaDTO_Output(
             id=libreta.id,
-            primer_nombre=libreta.solicitante.primer_nombre,
-            segundo_nombre=libreta.solicitante.segundo_nombre,
-            apellido_materno=libreta.solicitante.apellido_materno,
-            apellido_paterno=libreta.solicitante.apellido_paterno,
+            primer_nombre=persona.primer_nombre,
+            segundo_nombre=persona.segundo_nombre,
+            apellido_materno=persona.apellido_materno,
+            apellido_paterno=persona.apellido_paterno,
             tipo_libreta=libreta.tipo_libreta.nombre,
             estado=libreta.estado,
             grupo=libreta.grupo,

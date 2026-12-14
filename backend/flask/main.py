@@ -7,14 +7,17 @@ from .repository import (
     GrupoRepository,
     LibretaRepository,
     MilitarRepository,
+    PersonaRepository,
+    RangoRepository,
     SolicitanteRepository,
     TipoLibretaRepository,
 )
-from .routes import grupo_bp, libreta_bp, militar_bp, solicitante_bp, tipo_libreta_bp, usuarios_bp
+from .routes import grupo_bp, libreta_bp, militar_bp, rango_bp, solicitante_bp, tipo_libreta_bp, usuarios_bp
 from .services import (
     GrupoService,
     LibretaService,
     MilitarService,
+    RangoService,
     SolicitanteService,
     TipoLibretaService,
 )
@@ -59,7 +62,12 @@ def crear_grupo_service():
 
 
 def crear_militar_service():
-    return MilitarService(MilitarRepository(db.session))
+    session = db.session
+    return MilitarService(
+        militar_repo=MilitarRepository(session),
+        persona_repo=PersonaRepository(session),
+        rango_repo=RangoRepository(session),
+    )
 
 
 def crear_solicitante_service():
@@ -67,6 +75,7 @@ def crear_solicitante_service():
     return SolicitanteService(
         solicitante_repo=SolicitanteRepository(session),
         grupo_repo=GrupoRepository(session),
+        persona_repo=PersonaRepository(session),
     )
 
 
@@ -79,11 +88,12 @@ app.extensions["service_factories"] = {
     "libreta": crear_libreta_service,
     "grupo": crear_grupo_service,
     "militar": crear_militar_service,
+    "rango": lambda: RangoService(RangoRepository(db.session)),
     "solicitante": crear_solicitante_service,
     "tipo_libreta": crear_tipo_libreta_service,
 }
 
-for blueprint in (libreta_bp, grupo_bp, militar_bp, solicitante_bp, tipo_libreta_bp, usuarios_bp):
+for blueprint in (libreta_bp, grupo_bp, militar_bp, rango_bp, solicitante_bp, tipo_libreta_bp, usuarios_bp):
     app.register_blueprint(blueprint)
 
 if __name__ == '__main__':

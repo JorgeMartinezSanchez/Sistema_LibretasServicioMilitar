@@ -23,14 +23,14 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 
 from libretas.models import Libreta, TipoLibreta
-from personas.models import Grupo, Solicitante, Militar
+from personas.models import Grupo, Solicitante, Militar, Persona, Rango
 from usuarios.models import Usuario
 
 
 def vaciar_content(cur):
     """Equivale al TRUNCATE de data.sql pero sin borrar usuarios."""
     Usuario.objects.filter(militar__isnull=False).update(militar=None)
-    for modelo in (Libreta, Solicitante, TipoLibreta, Militar, Grupo):
+    for modelo in (Libreta, Persona, Solicitante, TipoLibreta, Militar, Rango, Grupo):
         tabla = connection.ops.quote_name(modelo._meta.db_table)
         cur.execute(f"DELETE FROM {tabla}")
         cur.execute(f"SELECT setval(pg_get_serial_sequence('{tabla}', 'id'), 1, false)")
@@ -38,7 +38,7 @@ def vaciar_content(cur):
 
 def sincronizar_secuencias(cur):
     """COPY con IDs explícitos no avanza las secuencias de PostgreSQL."""
-    for modelo in (Libreta, Solicitante, TipoLibreta, Militar, Grupo):
+    for modelo in (Libreta, Persona, Solicitante, TipoLibreta, Militar, Rango, Grupo):
         tabla = connection.ops.quote_name(modelo._meta.db_table)
         cur.execute(
             f"SELECT setval(pg_get_serial_sequence('{tabla}', 'id'), "
@@ -108,6 +108,21 @@ class Command(BaseCommand):
                             raise CommandError(
                                 "El COPY de content.solicitante debe incluir la columna grupo_id."
                             )
+                    if sentencia.startswith("COPY content.persona "):
+                        columnas = sentencia.split("(", 1)[1].split(")", 1)[0]
+                        requeridas = {"solicitante_id", "militar_id"}
+                        if not requeridas.issubset({col.strip() for col in columnas.split(",")}):
+                            raise CommandError(
+                                "El COPY de content.persona debe incluir solicitante_id y militar_id."
+                            )
+                    if sentencia.startswith("COPY content.militar "):
+                        columnas = sentencia.split("(", 1)[1].split(")", 1)[0]
+                        if "rango_id" not in {col.strip() for col in columnas.split(",")}:
+                            raise CommandError("El COPY de content.militar debe incluir la columna rango_id.")
+                    if sentencia.startswith("COPY content.rango "):
+                        columnas = sentencia.split("(", 1)[1].split(")", 1)[0]
+                        if "nombre" not in {col.strip() for col in columnas.split(",")}:
+                            raise CommandError("El COPY de content.rango debe incluir la columna nombre.")
                     with cur.copy(sentencia) as copy:
                         copy.write(datos)
                     self.stdout.write(f"  {sentencia.split('(')[0].strip()}: {datos.count(chr(10))} filas")
@@ -133,5 +148,9 @@ class Command(BaseCommand):
                 raise CommandError(
                     "El data.sql debe asignar al menos un solicitante a cada grupo."
                 )
+            if Militar.objects.filter(persona__isnull=True).exists():
+                raise CommandError("El data.sql debe asociar cada militar con una persona.")
+            if Solicitante.objects.filter(persona__isnull=True).exists():
+                raise CommandError("El data.sql debe asociar cada solicitante con una persona.")
             sincronizar_secuencias(cur)
         self.stdout.write(self.style.SUCCESS("Datos de prueba cargados."))

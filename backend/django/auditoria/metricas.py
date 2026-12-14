@@ -6,7 +6,7 @@ from django.db.models import Count
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
-from libretas.models import Libreta
+from libretas.models import EstadoLibreta, Libreta
 from usuarios.models import Rol
 
 from .models import EventoAuditoria
@@ -46,7 +46,7 @@ def resumen(dias):
         "eventos_periodo": sum(d["total"] for d in actividad),
         "libretas_por_estado": [
             {"estado": valor, "label": etiqueta.capitalize(), "total": por_estado.get(valor, 0)}
-            for valor, etiqueta in Libreta.EstadoLibreta.choices
+            for valor, etiqueta in EstadoLibreta.choices
         ],
         "usuarios_por_rol": [{"role": valor, "total": por_rol.get(valor, 0)} for valor in Rol.values],
         "actividad_diaria": actividad,

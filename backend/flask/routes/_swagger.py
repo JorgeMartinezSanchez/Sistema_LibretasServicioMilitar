@@ -49,7 +49,7 @@ MILITAR_BODY = {
         "segundo_nombre": {"type": "string", "x-nullable": True, "example": "Luis"},
         "apellido_paterno": {"type": "string", "example": "Martinez"},
         "apellido_materno": {"type": "string", "example": "Padilla"},
-        "rango": {"type": "string", "example": "Cnl."},
+        "rango": {"type": "string", "example": "Coronel"},
     },
 }
 

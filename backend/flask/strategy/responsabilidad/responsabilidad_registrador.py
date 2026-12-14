@@ -5,6 +5,7 @@ from ...dtos.solicitante_dtos import SolicitanteDTO_Input
 from .responsabilidad import Responsabilidad
 from ...models import EstadoLibreta, Libreta, Solicitante
 from sqlalchemy import or_
+from sqlalchemy.orm import joinedload
 from ...errors import StrategyPatternError
 from typing import TYPE_CHECKING
 
@@ -16,7 +17,9 @@ if TYPE_CHECKING:
 class ResponsabilidadRegistrador(Responsabilidad):
 
   def obtener_libretas(self, db_session):
-    return db_session.query(Libreta).filter(
+    return db_session.query(Libreta).options(
+            joinedload(Libreta.solicitante).joinedload(Solicitante.persona)
+        ).filter(
             or_(
                 Libreta.estado == EstadoLibreta.REGISTRADO,
                 Libreta.estado == EstadoLibreta.ENVIADO,
@@ -46,7 +49,7 @@ class ResponsabilidadRegistrador(Responsabilidad):
 
   def registrar_solicitante(
       self,
-      valores,
+      new_solicitante: Solicitante,
       repoSolicitante: SolicitanteRepository
   ):
-    return repoSolicitante.create(Solicitante(**valores))
+    return repoSolicitante.create(new_solicitante)

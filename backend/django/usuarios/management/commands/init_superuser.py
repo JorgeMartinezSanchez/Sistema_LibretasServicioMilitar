@@ -26,8 +26,9 @@ class Command(BaseCommand):
                 f"No existe un militar con id={militar_id} en content.militar."
             ) from exc
 
-        first_name = nombre_completo(militar.primer_nombre, militar.segundo_nombre)
-        last_name = nombre_completo(militar.apellido_paterno, militar.apellido_materno)
+        persona = militar.persona
+        first_name = nombre_completo(persona.primer_nombre, persona.segundo_nombre)
+        last_name = nombre_completo(persona.apellido_paterno, persona.apellido_materno)
 
         # No crear cuentas adicionales en cada reinicio; completar nombres si
         # el superusuario ya existía sin ellos.

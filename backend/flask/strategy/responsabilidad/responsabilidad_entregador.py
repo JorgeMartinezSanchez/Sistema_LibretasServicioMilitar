@@ -3,6 +3,7 @@ from __future__ import annotations
 from .responsabilidad import Responsabilidad
 from ...models import EstadoLibreta, Libreta, Solicitante
 from sqlalchemy import or_
+from sqlalchemy.orm import joinedload
 from ...errors import StrategyPatternError
 from typing import TYPE_CHECKING
 
@@ -14,7 +15,9 @@ if TYPE_CHECKING:
 class ResponsabilidadEntregador(Responsabilidad):
 
   def obtener_libretas(self, db_session):
-    return db_session.query(Libreta).filter(
+    return db_session.query(Libreta).options(
+            joinedload(Libreta.solicitante).joinedload(Solicitante.persona)
+        ).filter(
             or_(
                 Libreta.estado == EstadoLibreta.ENTREGADO,
                 Libreta.estado == EstadoLibreta.POR_REVERTIR,

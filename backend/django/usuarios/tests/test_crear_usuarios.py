@@ -4,15 +4,21 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
 
-from personas.models import Militar
+from personas.models import Militar, Persona, Rango
 from usuarios.models import Rol, Usuario
 
 
 def militar(nombre, segundo, paterno, materno, rango):
-    return Militar.objects.create(
-        primer_nombre=nombre, segundo_nombre=segundo,
-        apellido_paterno=paterno, apellido_materno=materno, rango=rango,
+    rango, _ = Rango.objects.get_or_create(nombre=rango)
+    militar = Militar.objects.create(rango=rango)
+    Persona.objects.create(
+        militar=militar,
+        primer_nombre=nombre,
+        segundo_nombre=segundo,
+        apellido_paterno=paterno,
+        apellido_materno=materno,
     )
+    return militar
 
 
 def correr(*args):
@@ -40,7 +46,10 @@ class CrearUsuariosTests(TestCase):
             usuario = Usuario.objects.get(role=rol)
             self.assertIsNotNone(usuario.militar_id)
             # El nombre sale del militar, no del rol.
-            self.assertEqual(usuario.last_name, f"{usuario.militar.apellido_paterno} {usuario.militar.apellido_materno}")
+            self.assertEqual(
+                usuario.last_name,
+                f"{usuario.militar.persona.apellido_paterno} {usuario.militar.persona.apellido_materno}",
+            )
             self.assertNotIn(usuario.last_name.upper(), Rol.values)
 
     def test_nombre_y_correo_del_militar(self):

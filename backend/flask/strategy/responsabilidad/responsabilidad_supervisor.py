@@ -3,6 +3,7 @@ from __future__ import annotations
 from .responsabilidad import Responsabilidad
 from ...models import EstadoLibreta, Libreta, TipoLibreta, Solicitante
 from sqlalchemy import or_
+from sqlalchemy.orm import joinedload
 from ...errors import StrategyPatternError
 from typing import TYPE_CHECKING
 
@@ -14,7 +15,9 @@ if TYPE_CHECKING:
 class ResponsabilidadSupervisor(Responsabilidad):
 
   def obtener_libretas(self, db_session):
-    return db_session.query(Libreta).all()
+    return db_session.query(Libreta).options(
+        joinedload(Libreta.solicitante).joinedload(Solicitante.persona)
+    ).all()
 
   def get_parte(self,
                 libretaRepo: LibretaRepository,
