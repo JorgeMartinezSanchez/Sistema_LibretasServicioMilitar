@@ -21,7 +21,23 @@ from .services import (
 
 app = Flask(__name__)
 app.config.from_object(Config)
-swagger = Swagger(app)
+swagger = Swagger(app, template={
+    "swagger": "2.0",
+    "info": {
+        "title": "Sistema de Libretas del Servicio Militar API",
+        "description": "API Flask. Usa el botón Authorize e ingresa `Bearer <JWT>` obtenido al iniciar sesión en Django.",
+        "version": "1.0.0",
+    },
+    "securityDefinitions": {
+        "Bearer": {
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header",
+            "description": "Escribe: Bearer <token JWT de Django>",
+        }
+    },
+    "security": [{"Bearer": []}],
+})
 db.init_app(app)
 register_error_handlers(app)
 
