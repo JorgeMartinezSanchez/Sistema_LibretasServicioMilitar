@@ -5,6 +5,7 @@ from ..errors import BusinessRuleError, NotFoundError
 from ..models import Grupo
 from ..repository import GrupoRepository
 from .services import Services
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -38,10 +39,16 @@ class GrupoService(Services):
         finally:
             self.repo.close()
 
-    def create_grupo(self, datos: GrupoDTO_Input) -> GrupoDTO_Output:
+    def create_grupo(self) -> GrupoDTO_Output:
         try:
-            nombre = self._validar_nombre(datos.nombre)
-            grupo = self.repo.create(Grupo(nombre=nombre))
+            group_list: list[Grupo] = self.repo.getAll()
+            last_group : Grupo = group_list.pop()
+
+            grupo_n: int = int(re.search(r"\d+", last_group.nombre).group())
+
+            grupo = Grupo(nombre=f"G-{grupo_n + 1}")
+
+            self.repo.create(grupo)
             self.repo.commit()
             return self._to_dto(grupo)
         except BusinessRuleError:

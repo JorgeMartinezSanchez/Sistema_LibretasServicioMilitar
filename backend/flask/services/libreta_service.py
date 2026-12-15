@@ -12,6 +12,7 @@ from ..repository import (
     TipoLibretaRepository,
 )
 from .services import Services
+from . import GrupoService
 from ..strategy.responsabilidad import (
     Responsabilidad,
     ResponsabilidadEntregador,
@@ -19,6 +20,7 @@ from ..strategy.responsabilidad import (
     ResponsabilidadRegistrador,
     ResponsabilidadSupervisor
 )
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -37,6 +39,8 @@ class LibretaService(Services):
         self.grupo_repo: GrupoRepository = grupo_repo
 
         self.tipo_libreta_repo: TipoLibretaRepository = tipo_libreta_repo
+
+        self.grupo_services: GrupoService = GrupoService(self.grupo_repo)
 
         self.strategy: dict[str, Responsabilidad] = {
             "registrador": ResponsabilidadRegistrador(),
@@ -94,15 +98,13 @@ class LibretaService(Services):
     def create_libreta(self, user_role, input_libreta: LibretaDTO_Input) -> LibretaDTO_Output:
         try:
             strategy: Responsabilidad = self.strategy.get(user_role)
-            grupo: Grupo | None = self.grupo_repo.getOne(input_libreta.grupo_id)
+            grupos: list[Grupo] | None = self.grupo_repo.getAll()
             solicitante: Solicitante | None = self.solicitante_repo.getOne(input_libreta.solicitante_id)
             militar: Militar | None = self.militar_repo.getOne(input_libreta.militar_id)
             tipo_libreta: TipoLibreta | None = self.tipo_libreta_repo.getOne(input_libreta.tipo_libreta_id)
 
             if strategy is None:
                 raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
-            if grupo is None:
-                raise NotFoundError(f"No existe el grupo id={input_libreta.grupo_id}.")
             if solicitante is None:
                 raise NotFoundError(f"No existe el solicitante id={input_libreta.solicitante_id}.")
             if militar is None:
@@ -114,7 +116,31 @@ class LibretaService(Services):
                     f"El solicitante id={solicitante.id} ya tiene una libreta."
                 )
 
-            # Grupo pertenece a Solicitante; Libreta.grupo conserva el formato YYYY + letra.
+            
+            last_group_number: int = 0
+            for g in grupos:
+                over20Libs = self.grupo_repo.grupoTieneMasde20Libretas(g.id)
+                if over20Libs:
+                    pass
+                else:
+                    grupo_n: int = int(re.search(r"\d+", g.nombre).group())
+                    solicitante.grupo_id = g.id
+                    hoy = date.today()
+                    new_libreta = Libreta(
+                        solicitante=solicitante,
+                        militar=militar,
+                        tipo_libreta=tipo_libreta,
+                        numero="",
+                        fecha_de_estado=hoy,
+                        estado=EstadoLibreta.REGISTRADO,
+                        grupo=f"G-{grupo_n}",
+                    )
+                    creada = strategy.registrar_libretas(new_libreta, self.repo)
+                    self.repo.commit()
+                    return self._to_dto(creada)
+
+            
+            new_grp = self.grupo_services.create_grupo()
             solicitante.grupo_id = grupo.id
             hoy = date.today()
             new_libreta = Libreta(
@@ -124,7 +150,7 @@ class LibretaService(Services):
                 numero="",
                 fecha_de_estado=hoy,
                 estado=EstadoLibreta.REGISTRADO,
-                grupo=grupo.nombre,
+                grupo=new_grp.nombre,
             )
 
             creada = strategy.registrar_libretas(new_libreta, self.repo)
