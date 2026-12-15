@@ -26,6 +26,7 @@ class ResponsabilidadRegistrador(Responsabilidad):
 
   def obtener_libretas(self, db_session, page=None, page_size=None):
     query = self._consulta_libretas(db_session).options(
+            joinedload(Libreta.solicitante).joinedload(Solicitante.grupo),
             joinedload(Libreta.solicitante).joinedload(Solicitante.persona),
             joinedload(Libreta.tipo_libreta),
         ).order_by(Libreta.id)

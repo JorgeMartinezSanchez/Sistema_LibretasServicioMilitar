@@ -138,7 +138,6 @@ class Libreta(db.Model):
         default=EstadoLibreta.REGISTRADO,
         nullable=False
     )
-    grupo = db.Column(db.String(5), nullable=False)
 
     tipo_libreta = db.relationship("TipoLibreta", backref="libretas")
     solicitante = db.relationship("Solicitante", back_populates="libreta")

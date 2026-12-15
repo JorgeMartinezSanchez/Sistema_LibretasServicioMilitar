@@ -301,7 +301,7 @@ class LibretaService(Services):
             apellido_paterno=persona.apellido_paterno,
             tipo_libreta=libreta.tipo_libreta.nombre,
             estado=libreta.estado,
-            grupo=libreta.grupo,
+            grupo=libreta.solicitante.grupo.nombre,
             fecha_de_estado=libreta.fecha_de_estado,
             edad=solicitante.edad,
             estatura=solicitante.estatura,

@@ -15,10 +15,12 @@ if TYPE_CHECKING:
 class ResponsabilidadSupervisor(Responsabilidad):
 
   def obtener_libretas(self, db_session):
-    return db_session.query(Libreta).options(
-        joinedload(Libreta.solicitante).joinedload(Solicitante.persona)
-    ).all()
-
+      return db_session.query(Libreta).options(
+          joinedload(Libreta.solicitante).joinedload(Solicitante.grupo),
+          joinedload(Libreta.solicitante).joinedload(Solicitante.persona),
+          joinedload(Libreta.tipo_libreta),
+      ).all()
+  
   def get_parte(self,
                 libretaRepo: LibretaRepository,
                 tipoLibretaRepo: TipoLibretaRepository) -> dict[str, dict[str, int]]:
