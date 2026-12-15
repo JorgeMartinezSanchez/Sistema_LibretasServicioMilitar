@@ -1,0 +1,9 @@
+.account-menu { position: relative; margin: 0 1rem 0 auto; }
+.account-menu__trigger { display: flex; align-items: center; gap: .65rem; max-width: min(52vw, 420px); min-height: 2.7rem; padding: .45rem .8rem; border: 1px solid rgba(239,238,215,.75); border-radius: 8px; background: rgba(39,49,19,.82); color: #fffdf0; font: inherit; cursor: pointer; }
+.account-menu__trigger:hover, .account-menu__trigger[aria-expanded="true"] { background: #2f3b18; }
+.account-menu__rank { flex: 0 0 auto; color: #d5dda8; font-size: .82rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.account-menu__name { overflow: hidden; font-size: .95rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.account-menu__chevron { color: #d5dda8; font-size: 1.15rem; }
+.account-menu__options { position: absolute; z-index: 20; top: calc(100% + .5rem); right: 0; min-width: 190px; padding: .35rem; border: 1px solid #d9d3bf; border-radius: 9px; background: #fffdf7; box-shadow: 0 10px 28px rgba(0,0,0,.22); }
+.account-menu__options .ui-button { width: 100%; justify-content: flex-start; color: #343b1b; }
+@media (max-width: 560px) { .account-menu { margin: 0 .65rem; } .account-menu__trigger { gap: .4rem; max-width: 64vw; padding: .4rem .55rem; } .account-menu__rank { font-size: .72rem; } .account-menu__name { font-size: .82rem; } }

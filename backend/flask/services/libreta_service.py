@@ -1,7 +1,7 @@
 import logging
 from datetime import date
 
-from ..dtos.libreta_dtos import LibretaDTO_Input, LibretaDTO_Output
+from ..dtos.libreta_dtos import LibretaDTO_Input, LibretaDTO_Output, LibretaDTO_Output30DaysDue
 from ..errors import BusinessRuleError, NotFoundError
 from ..models import EstadoLibreta, Libreta, Militar, Solicitante, Grupo, TipoLibreta
 from ..repository import (
@@ -45,12 +45,42 @@ class LibretaService(Services):
             "supervisor": ResponsabilidadSupervisor()
         }
 
-    def get_libretas(self, user_role: str) -> list[LibretaDTO_Output]:
-        try:
-            strategy: Responsabilidad = self.strategy.get(user_role)
+    def __calcular_30dias(self, libreta: Libreta) -> LibretaDTO_Output30DaysDue:
+        dto_libreta = self._to_dto(libreta)
+        dias_restantes = None
+        vencida = None
+        if dto_libreta.estado in (
+            EstadoLibreta.REVISADO,
+            EstadoLibreta.POR_REVERTIR,
+        ):
+            dias_restantes = 30 - (date.today() - dto_libreta.fecha_de_estado).days
+            vencida = dias_restantes < 0
+        return LibretaDTO_Output30DaysDue(
+            output=dto_libreta,
+            isPast30DaysDue=vencida,
+            days_remaining_30_days=dias_restantes,
+        )
 
+    def get_libretas(self, user_role: str, page: int = 1, page_size: int = 50):
+        try:
+            user_role = (user_role or "").strip().lower()
+            strategy: Responsabilidad = self.strategy.get(user_role)
             if strategy is None:
                 raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
+
+            if user_role in ("registrador", "recepcionista", "entregador"):
+                total = self.repo.count_by_strategy(strategy)
+                libretas: list[Libreta] = self.repo.getAll(strategy, page, page_size)
+                return {
+                    "count": total,
+                    "page": page,
+                    "page_size": page_size,
+                    "results": [
+                        self.__calcular_30dias(libreta) if user_role == "entregador" else self._to_dto(libreta)
+                        for libreta in libretas
+                    ],
+                }
+
             return [self._to_dto(e) for e in self.repo.getAll(strategy)]
         except BusinessRuleError:
             raise
@@ -214,13 +244,25 @@ class LibretaService(Services):
         finally:
             self.repo.close()
 
-    def set_estado(self, libreta_id, estado_: EstadoLibreta) -> LibretaDTO_Output:
+    def set_estado(self, libreta_id, estado_: EstadoLibreta, user_role: str) -> LibretaDTO_Output:
         try:
+            user_role = (user_role or "").strip().lower()
+            strategy: Responsabilidad = self.strategy.get(user_role)
+            if strategy is None:
+                raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
+
             libreta: Libreta | None = self.repo.getOne(libreta_id)
             if libreta is None:
                 raise NotFoundError("No se encontró la libreta.")
 
-            self.repo.update(libreta, estado=estado_)
+            if user_role == "recepcionista":
+                libreta = self.repo.set_revisado(strategy, libreta_id, libreta.numero, estado_)
+            elif user_role == "entregador":
+                libreta = strategy.cambiar_estado(self.repo.session, libreta_id, estado_)
+            else:
+                if user_role == "registrador" and estado_ != EstadoLibreta.ENVIADO:
+                    raise BusinessRuleError("El registrador solo puede enviar libretas.")
+                libreta = self.repo.update(libreta, estado=estado_, fecha_de_estado=date.today())
             self.repo.commit()
             return self._to_dto(libreta)
         except BusinessRuleError:
@@ -250,6 +292,7 @@ class LibretaService(Services):
     @staticmethod
     def _to_dto(libreta: Libreta) -> LibretaDTO_Output:
         persona = libreta.solicitante.persona
+        solicitante = libreta.solicitante
         return LibretaDTO_Output(
             id=libreta.id,
             primer_nombre=persona.primer_nombre,
@@ -260,4 +303,8 @@ class LibretaService(Services):
             estado=libreta.estado,
             grupo=libreta.grupo,
             fecha_de_estado=libreta.fecha_de_estado,
+            edad=solicitante.edad,
+            estatura=solicitante.estatura,
+            peso=solicitante.peso,
+            grupo_sanguineo=solicitante.grupo_sanguineo,
         )

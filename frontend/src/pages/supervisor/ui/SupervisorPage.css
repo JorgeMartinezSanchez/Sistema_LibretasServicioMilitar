@@ -1,0 +1,23 @@
+.supervisor-page { min-height: 100vh; background: #f6f1e3; color: #252819; }
+.supervisor-topbar { display: flex; align-items: center; gap: .85rem; min-height: 78px; padding: .65rem clamp(1rem, 3vw, 2rem); background: linear-gradient(rgba(28,34,15,.2), rgba(28,34,15,.2)), url("../../../shared/assets/camuflaje.jpg") center / 350px; color: #fffdf0; }
+.supervisor-topbar > img { width: 54px; height: 54px; padding: 3px; object-fit: contain; border: 2px solid #76853c; border-radius: 9px; background: #f3eedc; }
+.supervisor-topbar__identity { display: grid; gap: .1rem; }
+.supervisor-topbar__identity strong { font-size: 1.15rem; }
+.supervisor-topbar__identity span { color: rgba(255,253,240,.74); font-size: .82rem; }
+.supervisor-topbar__user { display: flex; align-items: center; gap: .9rem; margin-left: auto; }
+.supervisor-topbar__user > span { font-weight: 700; }
+.supervisor-topbar__user .ui-button { border-color: rgba(255,253,240,.6); color: #fffdf0; }
+.supervisor-content { width: min(1600px, 100%); margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.5rem); }
+.supervisor-heading { margin-bottom: 1.5rem; }
+.supervisor-heading h1 { margin: .2rem 0; color: #343b1b; font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.supervisor-heading p { margin: .25rem 0 0; color: #646757; }
+.supervisor-eyebrow { color: #65713a !important; font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.supervisor-table-wrap { overflow: auto; border: 1px solid #d9d3bf; border-radius: 10px; background: #fffdf7; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.supervisor-table { width: 100%; min-width: 1200px; border-collapse: collapse; font-size: .88rem; }
+.supervisor-table th, .supervisor-table td { padding: .75rem .65rem; border-bottom: 1px solid #e4dfcd; text-align: right; white-space: nowrap; }
+.supervisor-table thead th { position: sticky; top: 0; background: #e7ead2; color: #343b1b; font-weight: 750; }
+.supervisor-table thead th:first-child, .supervisor-table tbody th { text-align: left; }
+.supervisor-table tbody th { background: #f5f2e8; font-weight: 650; }
+.supervisor-table tbody tr:nth-child(even) td { background: #f8f7f1; }
+.supervisor-table .supervisor-table__total th, .supervisor-table .supervisor-table__total td { border-top: 2px solid #899457; background: #e7ead2; color: #2f3517; font-weight: 800; }
+@media (max-width: 700px) { .supervisor-topbar__user > span { display: none; } }

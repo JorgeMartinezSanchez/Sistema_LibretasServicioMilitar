@@ -1,9 +1,36 @@
+#root,
+.home-page {
+    min-height: 100vh;
+}
+
+.home-page {
+    display: flex;
+    flex-direction: column;
+}
+
 #title-bar {
     background-image: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.3)), url('../../shared/assets/camuflaje.jpg');
     background-size: 350px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.home-page__message {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    text-align: center;
+}
+
+.home-page__message p {
+    max-width: 34rem;
+    margin: 0;
+    color: #343b1b;
+    font-size: clamp(1.35rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.45;
 }
 
 #title-bar__logo {
@@ -33,4 +60,74 @@
 #title-bar__login:hover{
     color: #000000;
     transform: translateY(2px);
+}
+
+.home-user-menu {
+    position: relative;
+    margin: 0 1rem;
+}
+
+.home-user-menu__trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    max-width: min(52vw, 420px);
+    min-height: 2.7rem;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid rgba(239, 238, 215, 0.75);
+    border-radius: 8px;
+    background: rgba(25, 30, 14, 0.42);
+    color: #fffdf0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.home-user-menu__trigger:hover,
+.home-user-menu__trigger[aria-expanded="true"] {
+    background: rgba(25, 30, 14, 0.72);
+}
+
+.home-user-menu__rank {
+    flex: 0 0 auto;
+    color: #d5dda8;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.home-user-menu__name {
+    overflow: hidden;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-user-menu__chevron { color: #d5dda8; font-size: 1.15rem; }
+
+.home-user-menu__options {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    min-width: 190px;
+    padding: 0.35rem;
+    border: 1px solid #d9d3bf;
+    border-radius: 9px;
+    background: #fffdf7;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.home-user-menu__options .ui-button {
+    width: 100%;
+    justify-content: flex-start;
+    color: #343b1b;
+}
+
+@media (max-width: 560px) {
+    .home-user-menu { margin: 0 0.65rem; }
+    .home-user-menu__trigger { gap: 0.4rem; max-width: 64vw; padding: 0.4rem 0.55rem; }
+    .home-user-menu__rank { font-size: 0.72rem; }
+    .home-user-menu__name { font-size: 0.82rem; }
 }

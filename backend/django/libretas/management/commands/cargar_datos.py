@@ -140,10 +140,6 @@ class Command(BaseCommand):
                     texto = "\n".join(lineas)
                     if texto.strip():
                         cur.execute(texto)
-            if Militar.objects.filter(libretas__isnull=True).exists():
-                raise CommandError(
-                    "El data.sql debe asignar al menos una libreta a cada militar."
-                )
             if Grupo.objects.filter(solicitantes__isnull=True).exists():
                 raise CommandError(
                     "El data.sql debe asignar al menos un solicitante a cada grupo."

@@ -157,3 +157,4 @@ class UsuarioDjango(db.Model):
     email = db.Column(db.String(254))
     role = db.Column(db.String(20))
     is_active = db.Column(db.Boolean)
+    militar_id = db.Column(db.BigInteger)

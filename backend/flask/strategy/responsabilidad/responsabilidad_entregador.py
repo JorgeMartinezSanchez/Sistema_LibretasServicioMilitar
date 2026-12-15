@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from datetime import date
+
 from .responsabilidad import Responsabilidad
 from ...models import EstadoLibreta, Libreta, Solicitante
+from ...errors import BusinessRuleError, StrategyPatternError
 from sqlalchemy import or_
+from sqlalchemy import func
 from sqlalchemy.orm import joinedload
-from ...errors import StrategyPatternError
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -14,16 +17,44 @@ if TYPE_CHECKING:
 
 class ResponsabilidadEntregador(Responsabilidad):
 
-  def obtener_libretas(self, db_session):
-    return db_session.query(Libreta).options(
-            joinedload(Libreta.solicitante).joinedload(Solicitante.persona)
-        ).filter(
+  def _consulta_libretas(self, db_session):
+    return db_session.query(Libreta).filter(
             or_(
+                Libreta.estado == EstadoLibreta.REVISADO,
                 Libreta.estado == EstadoLibreta.ENTREGADO,
                 Libreta.estado == EstadoLibreta.POR_REVERTIR,
                 Libreta.estado == EstadoLibreta.REVERTIDO,
             )
-        ).all()
+        )
+
+  def obtener_libretas(self, db_session, page=None, page_size=None):
+    query = self._consulta_libretas(db_session).options(
+            joinedload(Libreta.solicitante).joinedload(Solicitante.persona),
+            joinedload(Libreta.tipo_libreta),
+        ).order_by(Libreta.id)
+    if page is not None:
+      query = query.offset((page - 1) * page_size).limit(page_size)
+    return query.all()
+
+  def contar_libretas(self, db_session):
+    return self._consulta_libretas(db_session).with_entities(func.count(Libreta.id)).scalar() or 0
+
+  def cambiar_estado(self, db_session, libreta_id: int, estado: EstadoLibreta) -> Libreta | None:
+    libreta = db_session.get(Libreta, libreta_id)
+    if libreta is None:
+      return None
+    if estado == EstadoLibreta.ENTREGADO:
+      if libreta.estado not in (EstadoLibreta.REVISADO, EstadoLibreta.POR_REVERTIR):
+        raise BusinessRuleError("Solo se pueden entregar libretas revisadas o por revertir.")
+    elif estado == EstadoLibreta.REVERTIDO:
+      if libreta.estado not in (EstadoLibreta.REVISADO, EstadoLibreta.POR_REVERTIR):
+        raise BusinessRuleError("Esta libreta no se puede revertir desde su estado actual.")
+    else:
+      raise BusinessRuleError("El entregador solo puede entregar o revertir libretas.")
+    libreta.estado = estado
+    libreta.fecha_de_estado = date.today()
+    db_session.flush()
+    return libreta
 
   def get_parte(self,
                 libretaRepo: LibretaRepository,

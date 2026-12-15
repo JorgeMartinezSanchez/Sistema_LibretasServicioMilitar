@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+from datetime import date
+
 from .responsabilidad import Responsabilidad
 from ...models import EstadoLibreta, Libreta, Solicitante
-from sqlalchemy import or_
+from ...errors import BusinessRuleError, StrategyPatternError
+from sqlalchemy import func, or_
 from sqlalchemy.orm import joinedload
-from ...errors import StrategyPatternError
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -14,16 +16,26 @@ if TYPE_CHECKING:
 
 class ResponsabilidadRecepcionista(Responsabilidad):
 
-  def obtener_libretas(self, db_session):
-    return db_session.query(Libreta).options(
-            joinedload(Libreta.solicitante).joinedload(Solicitante.persona)
-        ).filter(
-            or_(
-                Libreta.estado == EstadoLibreta.RECIBIDO,
-                Libreta.estado == EstadoLibreta.DEVUELTO_PARA_CORRECCION,
-                Libreta.estado == EstadoLibreta.REVISADO,
-            )
-        ).all()
+  def _consulta_libretas(self, db_session):
+    return db_session.query(Libreta).filter(
+        or_(
+            Libreta.estado == EstadoLibreta.RECIBIDO,
+            Libreta.estado == EstadoLibreta.DEVUELTO_PARA_CORRECCION,
+            Libreta.estado == EstadoLibreta.REVISADO,
+        )
+    )
+
+  def obtener_libretas(self, db_session, page=None, page_size=None):
+    query = self._consulta_libretas(db_session).options(
+        joinedload(Libreta.solicitante).joinedload(Solicitante.persona),
+        joinedload(Libreta.tipo_libreta),
+    ).order_by(Libreta.id)
+    if page is not None:
+      query = query.offset((page - 1) * page_size).limit(page_size)
+    return query.all()
+
+  def contar_libretas(self, db_session):
+    return self._consulta_libretas(db_session).with_entities(func.count(Libreta.id)).scalar() or 0
   
   def get_parte(self,
                 libretaRepo: LibretaRepository,
@@ -40,9 +52,14 @@ class ResponsabilidadRecepcionista(Responsabilidad):
       libreta = db_session.get(Libreta, libreta_id)
       if libreta is None:
           return None
+      if estado not in (EstadoLibreta.REVISADO, EstadoLibreta.DEVUELTO_PARA_CORRECCION):
+          raise BusinessRuleError("La recepcionista solo puede marcar la libreta como revisada o devuelta para corrección.")
+      if libreta.estado != EstadoLibreta.RECIBIDO:
+          raise BusinessRuleError("Solo se pueden revisar libretas que estén en estado recibido.")
 
       libreta.numero = numero_libreta
       libreta.estado = estado
+      libreta.fecha_de_estado = date.today()
       db_session.flush()
       return libreta
 

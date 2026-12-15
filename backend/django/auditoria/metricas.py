@@ -9,7 +9,7 @@ from django.utils import timezone
 from libretas.models import EstadoLibreta, Libreta
 from usuarios.models import Rol
 
-from .models import EventoAuditoria
+from .models import Accion, EventoAuditoria
 
 
 def contar_libretas_por_estado():
@@ -27,6 +27,9 @@ def resumen(dias):
     por_rol = dict(Usuario.objects.values_list("role").annotate(total=Count("id")).order_by())
     por_dia = dict(
         EventoAuditoria.objects.filter(timestamp__date__gte=inicio)
+        # El login del administrador es actividad operativa del panel, no se
+        # contabiliza en la gráfica de actividad de usuarios.
+        .exclude(action=Accion.LOGIN, usuario__role=Rol.ADMIN)
         .annotate(fecha=TruncDate("timestamp"))
         .values_list("fecha")
         .annotate(total=Count("id"))

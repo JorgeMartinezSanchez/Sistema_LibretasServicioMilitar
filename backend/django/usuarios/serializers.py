@@ -21,6 +21,19 @@ class UsuarioSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "date_joined", "last_login"]
 
 
+class SesionSerializer(UsuarioSerializer):
+    rango = serializers.SerializerMethodField()
+
+    class Meta(UsuarioSerializer.Meta):
+        fields = UsuarioSerializer.Meta.fields + ["rango"]
+
+    def get_rango(self, obj):
+        militar = getattr(obj, "militar", None)
+        if militar is None:
+            return ""
+        return militar.rango.nombre
+
+
 class CrearUsuarioSerializer(UsuarioSerializer):
     password = serializers.CharField(write_only=True, required=False, allow_blank=True, style={"input_type": "password"})
     militar = serializers.PrimaryKeyRelatedField(queryset=Militar.objects.all(), required=False)

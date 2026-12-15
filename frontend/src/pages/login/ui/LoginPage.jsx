@@ -1,15 +1,18 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { loginSchema, useLogin } from '@/features/auth/login'
 import { ADMIN_PANEL_ROLES } from '@/entities/user'
-import { ADMIN_URL } from '@/shared/config'
+import { ROLES } from '@/entities/user'
+import { logout, sessionKeys } from '@/entities/session'
 import { applyServerErrors } from '@/shared/lib'
 import logo from '@/shared/assets/logo.png'
 import './LoginPage.css'
 
 function LoginPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const loginMutation = useLogin()
   const {
     register,
@@ -22,8 +25,21 @@ function LoginPage() {
     try {
       const { user } = await loginMutation.mutateAsync(values)
       // Solo ADMIN puede entrar al panel (otra app / subdominio).
-      if (ADMIN_PANEL_ROLES.includes(user.role)) window.location.assign(ADMIN_URL)
-      else navigate('/')
+      if (ADMIN_PANEL_ROLES.includes(user.role)) {
+        try {
+          await logout()
+        } catch {
+          // Se muestra el error de acceso al panel aunque el logout remoto falle.
+        } finally {
+          queryClient.setQueryData(sessionKeys.me, null)
+        }
+        setError('root.server', {
+          type: 'manual',
+          message: 'Para acceder como administrador, debes de entrar al panel de administrador',
+        })
+        return
+      }
+      navigate(user.role === ROLES.REGISTRADOR ? '/registrador' : user.role === ROLES.RECEPCIONISTA ? '/recepcionista' : user.role === ROLES.ENTREGADOR ? '/entregador' : user.role === ROLES.SUPERVISOR ? '/supervisor' : '/')
     } catch (error) {
       applyServerErrors(error, setError, ['email', 'password'])
     }

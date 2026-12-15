@@ -24,6 +24,7 @@ from .serializers import (
     LoginSerializer,
     MilitarOpcionSerializer,
     RangoOpcionSerializer,
+    SesionSerializer,
     UsuarioSerializer,
 )
 
@@ -52,7 +53,7 @@ class LoginView(APIView):
         user = serializer.validated_data["user"]
         # Actualiza last_login y registra el LOGIN en auditoría (auditoria/signals.py).
         user_logged_in.send(sender=user.__class__, request=request, user=user)
-        response = Response({"user": UsuarioSerializer(user).data})
+        response = Response({"user": SesionSerializer(user).data})
         return set_jwt_cookie(response, user)
 
 
@@ -75,7 +76,7 @@ class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response(UsuarioSerializer(request.user).data)
+        return Response(SesionSerializer(request.user).data)
 
 
 class RangosView(APIView):

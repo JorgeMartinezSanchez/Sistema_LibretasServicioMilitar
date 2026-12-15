@@ -41,7 +41,12 @@ def require_auth(view):
             return jsonify(error="no_autenticado", mensaje="La cuenta no está activa."), 401
 
         # Usa el rol actual de la base, no el claim que podría haber quedado viejo.
-        g.current_user = SimpleNamespace(id=usuario.id, role=usuario.role, email=usuario.email)
+        g.current_user = SimpleNamespace(
+            id=usuario.id,
+            role=usuario.role,
+            email=usuario.email,
+            militar_id=usuario.militar_id,
+        )
         return view(*args, **kwargs)
 
     return wrapped

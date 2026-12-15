@@ -1,0 +1,43 @@
+.recepcionista-page { min-height: 100vh; background: #f6f1e3; color: #252819; }
+.recepcionista-topbar { display: flex; align-items: center; gap: .85rem; min-height: 78px; padding: .65rem clamp(1rem, 3vw, 2rem); background: linear-gradient(rgba(28,34,15,.2), rgba(28,34,15,.2)), url("../../../shared/assets/camuflaje.jpg") center / 350px; color: #fffdf0; }
+.recepcionista-topbar > img { width: 54px; height: 54px; padding: 3px; object-fit: contain; border: 2px solid #76853c; border-radius: 9px; background: #f3eedc; }
+.recepcionista-topbar__identity { display: grid; gap: .1rem; }
+.recepcionista-topbar__identity strong { font-size: 1.15rem; }
+.recepcionista-topbar__identity span { color: rgba(255,253,240,.74); font-size: .82rem; }
+.recepcionista-topbar__user { display: flex; align-items: center; gap: .9rem; margin-left: auto; }
+.recepcionista-topbar__user > span { font-weight: 700; }
+.recepcionista-topbar__user .ui-button { border-color: rgba(255,253,240,.6); color: #fffdf0; }
+.recepcionista-content { width: min(1440px, 100%); margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.5rem); }
+.recepcionista-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.recepcionista-heading h1 { margin: .2rem 0; color: #343b1b; font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.recepcionista-heading p { margin: .25rem 0 0; color: #646757; }
+.recepcionista-eyebrow { color: #65713a !important; font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.recepcionista-table-wrap { overflow: auto; border: 1px solid #d9d3bf; border-radius: 10px; background: #fffdf7; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.recepcionista-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.recepcionista-table th, .recepcionista-table td { padding: .85rem .9rem; border-bottom: 1px solid #e4dfcd; text-align: left; white-space: nowrap; }
+.recepcionista-table th { background: #e7ead2; color: #343b1b; font-weight: 750; }
+.recepcionista-table tbody tr:nth-child(odd) { background: #f0f0eb; }
+.recepcionista-table tbody tr:hover { background: #e9ebd8; }
+.recepcionista-table tbody tr:last-child td { border-bottom: 0; }
+.recepcionista-state { display: inline-block; padding: .25rem .55rem; border-radius: 999px; background: #e7ead2; color: #343b1b; font-size: .78rem; font-weight: 750; }
+.recepcionista-state--devuelto_para_correccion { background: #fbe9e7; color: #a3271f; }
+.recepcionista-state--revisado { background: #dcf0d5; color: #24561a; }
+.recepcionista-seen { color: #747565; font-size: .85rem; }
+.recepcionista-page .ui-pagination { margin-top: 1rem; }
+.recepcionista-detail { display: grid; gap: 1.35rem; padding: .25rem .1rem .1rem; }
+.recepcionista-detail__name { text-align: center; }
+.recepcionista-detail__name > span { color: #55584c; font-size: .9rem; }
+.recepcionista-detail__name h3 { margin: .5rem 0 0; color: #171915; font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 500; }
+.recepcionista-detail__facts { display: grid; grid-template-columns: 1fr; gap: .55rem; margin: 0; }
+.recepcionista-detail__facts > div { display: grid; grid-template-columns: minmax(115px, .7fr) 1fr; gap: .8rem; }
+.recepcionista-detail__facts dt { color: #55584c; }
+.recepcionista-detail__facts dd { margin: 0; color: #191b16; }
+.recepcionista-detail__prompt { margin: .15rem 0 -.7rem; text-align: center; font-size: 1.05rem; }
+.recepcionista-detail__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.recepcionista-detail__actions .ui-button { min-height: 3.2rem; }
+.recepcionista-detail__muted { color: #646757; }
+@media (max-width: 700px) {
+  .recepcionista-topbar__user > span { display: none; }
+  .recepcionista-table { min-width: 850px; }
+  .recepcionista-detail__actions { grid-template-columns: 1fr; }
+}

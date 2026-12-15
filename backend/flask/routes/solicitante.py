@@ -1,4 +1,5 @@
-from flask import Blueprint, g, jsonify
+from flask import Blueprint, g, jsonify, request
+from werkzeug.exceptions import BadRequest
 
 from ..auth import require_auth
 from ..dtos.solicitante_dtos import SolicitanteDTO_Input
@@ -16,10 +17,23 @@ def get_solicitantes():
 
 
 @bp.get("/sin-libreta")
-@document("Listar solicitantes sin libreta", "Solicitantes")
+@document("Buscar solicitantes civiles sin libreta", "Solicitantes", query_parameters=[
+    {"name": "q", "in": "query", "type": "string"},
+    {"name": "page", "in": "query", "type": "integer", "default": 1},
+    {"name": "page_size", "in": "query", "type": "integer", "default": 25, "maximum": 100},
+])
 @require_auth
 def get_solicitantes_sin_libreta():
-    return jsonify(to_json(service("solicitante").get_solicitantes_sin_libreta()))
+    try:
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 25))
+    except ValueError as error:
+        raise BadRequest("page y page_size deben ser números enteros.") from error
+    if page < 1 or page_size < 1 or page_size > 100:
+        raise BadRequest("page debe ser mayor que 0 y page_size debe estar entre 1 y 100.")
+    return jsonify(to_json(service("solicitante").get_solicitantes_sin_libreta(
+        request.args.get("q", "").strip(), page, page_size,
+    )))
 
 
 @bp.get("/<int:solicitante_id>")

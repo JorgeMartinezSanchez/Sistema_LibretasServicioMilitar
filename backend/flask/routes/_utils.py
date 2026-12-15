@@ -14,12 +14,13 @@ def service(name: str):
     return factory()
 
 
-def parse_dto(dto_type):
+def parse_dto(dto_type, overrides=None):
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         raise BadRequest("El cuerpo debe ser un objeto JSON.")
 
     allowed = {field.name for field in fields(dto_type)}
+    payload.update(overrides or {})
     unknown = set(payload) - allowed
     if unknown:
         raise BadRequest(f"Campos desconocidos: {', '.join(sorted(unknown))}.")

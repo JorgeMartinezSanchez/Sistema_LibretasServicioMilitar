@@ -1,7 +1,7 @@
 from flasgger import swag_from
 
 
-def document(summary, tag, body=None, path_parameter=None, success=200, auth_required=True):
+def document(summary, tag, body=None, path_parameter=None, success=200, auth_required=True, query_parameters=None):
     """Documenta una operación y le agrega los parámetros JSON o de ruta."""
     parameters = []
     if path_parameter:
@@ -12,6 +12,8 @@ def document(summary, tag, body=None, path_parameter=None, success=200, auth_req
             "type": "integer",
             "description": "Identificador del recurso.",
         })
+    if query_parameters:
+        parameters.extend(query_parameters)
     if body is not None:
         parameters.append({
             "name": "body",

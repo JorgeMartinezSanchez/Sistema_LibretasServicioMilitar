@@ -28,3 +28,13 @@ class LibretaDTO_Output:
     estado: EstadoLibreta
     grupo: str
     fecha_de_estado: date
+    edad: int
+    estatura: str
+    peso: float
+    grupo_sanguineo: str
+
+@dataclass(frozen=True)
+class LibretaDTO_Output30DaysDue:
+    output: LibretaDTO_Output
+    isPast30DaysDue: bool | None = None
+    days_remaining_30_days: int | None = None

@@ -33,10 +33,16 @@ class SolicitanteService(Services):
             "supervisor": ResponsabilidadSupervisor()
         }
 
-    def get_solicitantes_sin_libreta(self) -> list[SolicitanteDTO_Output]:
+    def get_solicitantes_sin_libreta(self, search: str = "", page: int = 1, page_size: int = 25) -> dict:
         try:
-            solicitantes = self.repo.getAllSinLibreta()
-            return [self._to_dto(solicitante) for solicitante in solicitantes]
+            total = self.repo.countSinLibreta(search)
+            solicitantes = self.repo.getAllSinLibreta(search, page, page_size)
+            return {
+                "count": total,
+                "page": page,
+                "page_size": page_size,
+                "results": [self._to_dto(solicitante) for solicitante in solicitantes],
+            }
         except Exception:
             self.repo.rollback()
             logger.exception("Error al obtener solicitantes sin libreta")

@@ -11,11 +11,25 @@ bp = Blueprint("libretas", __name__, url_prefix="/libretas")
 
 
 @bp.get("/")
-@document("Listar libretas visibles para el rol autenticado", "Libretas")
+@document("Listar libretas visibles para el rol autenticado", "Libretas", query_parameters=[
+    {"name": "page", "in": "query", "type": "integer", "default": 1},
+    {"name": "page_size", "in": "query", "type": "integer", "default": 50, "maximum": 100},
+])
 @require_auth
 def get_libretas():
     rol = (g.current_user.role or "").lower()
-    return jsonify(to_json(service("libreta").get_libretas(rol)))
+    if rol in ("registrador", "entregador", "recepcionista"):
+        try:
+            page = int(request.args.get("page", 1))
+            page_size = int(request.args.get("page_size", 50))
+        except ValueError as error:
+            raise BadRequest("page y page_size deben ser números enteros.") from error
+        if page < 1 or page_size < 1 or page_size > 100:
+            raise BadRequest("page debe ser mayor que 0 y page_size debe estar entre 1 y 100.")
+        resultado = service("libreta").get_libretas(rol, page, page_size)
+    else:
+        resultado = service("libreta").get_libretas(rol)
+    return jsonify(to_json(resultado))
 
 
 @bp.get("/<int:libreta_id>")
@@ -30,9 +44,13 @@ def get_libreta(libreta_id: int):
 @require_auth
 def create_libreta():
     rol = (g.current_user.role or "").lower()
+    if rol != "registrador":
+        return jsonify(error="permiso_denegado", mensaje="Solo el registrador puede crear libretas."), 403
+    if g.current_user.militar_id is None:
+        return jsonify(error="militar_no_asignado", mensaje="La cuenta registradora no está vinculada a un militar."), 400
     resultado = service("libreta").create_libreta(
         rol,
-        parse_dto(LibretaDTO_Input),
+        parse_dto(LibretaDTO_Input, overrides={"militar_id": g.current_user.militar_id}),
     )
     return jsonify(to_json(resultado)), 201
 
@@ -94,7 +112,10 @@ def set_estado(libreta_id: int):
     except ValueError as error:
         valores = ", ".join(estado.value for estado in EstadoLibreta)
         raise BadRequest(f"Estado inválido. Valores permitidos: {valores}.") from error
-    resultado = service("libreta").set_estado(libreta_id, estado)
+    rol = (g.current_user.role or "").lower()
+    if rol == "registrador" and estado != EstadoLibreta.ENVIADO:
+        return jsonify(error="permiso_denegado", mensaje="El registrador solo puede enviar libretas."), 403
+    resultado = service("libreta").set_estado(libreta_id, estado, rol)
     return jsonify(to_json(resultado))
 
 
