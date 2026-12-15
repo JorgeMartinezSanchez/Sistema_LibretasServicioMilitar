@@ -49,7 +49,7 @@ class Migration(migrations.Migration):
             name="Grupo",
             fields=[
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
-                ("nombre", models.CharField(blank=False, max_length=2, null=False)),
+                ("nombre", models.CharField(blank=False, max_length=200, null=False)),
             ],
             options={
                 "verbose_name": "Grupo",

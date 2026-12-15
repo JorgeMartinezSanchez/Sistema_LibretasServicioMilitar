@@ -49,8 +49,6 @@ class Libreta(models.Model):
         blank=False
     )
 
-    grupo = models.CharField(max_length=5, null=False, blank=False)
-
     militar = models.ForeignKey(
         Militar,
         on_delete=models.CASCADE,

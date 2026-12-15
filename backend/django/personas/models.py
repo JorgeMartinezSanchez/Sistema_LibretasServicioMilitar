@@ -3,7 +3,7 @@ from django.db import models
 from personas.esquema import tabla_content
 
 class Grupo(models.Model):
-    nombre = models.CharField(max_length=3, null=False, blank=False)
+    nombre = models.CharField(max_length=200, null=False, blank=False)
 
     class Meta:
         db_table = tabla_content("grupo")

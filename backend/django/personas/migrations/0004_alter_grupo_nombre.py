@@ -10,6 +10,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name="grupo",
             name="nombre",
-            field=models.CharField(max_length=3),
+            field=models.CharField(max_length=200),
         ),
     ]
