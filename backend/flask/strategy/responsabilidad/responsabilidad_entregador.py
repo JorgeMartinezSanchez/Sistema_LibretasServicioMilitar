@@ -14,6 +14,7 @@ if TYPE_CHECKING:
   from ...repository.libreta_repository import LibretaRepository
   from ...repository.tipo_libreta_repository import TipoLibretaRepository
   from ...repository.solicitante_repository import SolicitanteRepository
+  from ...state.libreta import LibretaState
 
 class ResponsabilidadEntregador(Responsabilidad):
 
@@ -88,3 +89,19 @@ class ResponsabilidadEntregador(Responsabilidad):
       repoSolicitante: SolicitanteRepository
   ):
     raise StrategyPatternError("Metodo registrar_solicitante no corresponde a Entregador")
+
+  def editar_libreta(
+      self,
+      estado_actual: LibretaState,
+      cambios: dict,
+      repoLibreta: LibretaRepository,
+  ) -> Libreta:
+    raise StrategyPatternError("Metodo editar_libreta no corresponde a Entregador.")
+
+  def editar_solicitante(
+      self,
+      repoSolicitante: SolicitanteRepository,
+      solicitante: Solicitante,
+      **cambios,
+  ) -> Solicitante:
+    raise StrategyPatternError("Metodo editar_solicitante no corresponde a Entregador.")

@@ -7,7 +7,7 @@ from ..dtos.libreta_dtos import (
     LibretaDTO_Output,
     LibretaDTO_Output30DaysDue,
 )
-from ..errors import BusinessRuleError, NotFoundError, StrategyPatternError
+from ..errors import BusinessRuleError, NotFoundError, StatePatternError, StrategyPatternError
 from ..models import EstadoLibreta, Libreta, Militar, Solicitante, Grupo, TipoLibreta
 from ..repository import (
     GrupoRepository,
@@ -16,6 +16,7 @@ from ..repository import (
     SolicitanteRepository,
     TipoLibretaRepository,
 )
+from ..state.libreta import crear_estado
 from .services import Services
 from ..strategy.responsabilidad import (
     Responsabilidad,
@@ -202,16 +203,13 @@ class LibretaService(Services):
         """Actualiza los datos del solicitante y tipo de una libreta devuelta para corrección."""
         try:
             user_role = (user_role or "").strip().lower()
-            if user_role != "registrador":
-                raise StrategyPatternError("Solo el registrador puede editar el contenido de una libreta.")
+            strategy: Responsabilidad | None = self.strategy.get(user_role)
+            if strategy is None:
+                raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
 
             libreta = self.repo.getOne(libreta_id)
             if libreta is None:
                 raise NotFoundError(f"No existe la libreta id={libreta_id}.")
-            if libreta.estado != EstadoLibreta.DEVUELTO_PARA_CORRECCION:
-                raise BusinessRuleError(
-                    "Solo se puede editar el contenido de libretas en estado devuelto para corrección."
-                )
 
             if isinstance(datos.tipo_libreta_id, bool) or not isinstance(datos.tipo_libreta_id, int):
                 raise BusinessRuleError("El tipo de libreta es inválido.")
@@ -219,24 +217,14 @@ class LibretaService(Services):
             if tipo_libreta is None:
                 raise NotFoundError(f"No existe el tipo de libreta id={datos.tipo_libreta_id}.")
 
-            valores = self._validar_contenido(datos)
-            solicitante = libreta.solicitante
-            persona = solicitante.persona
+            cambios = self._validar_contenido(datos)
+            cambios["tipo_libreta"] = tipo_libreta
 
-            persona.primer_nombre = valores["primer_nombre"]
-            persona.segundo_nombre = valores["segundo_nombre"]
-            persona.apellido_paterno = valores["apellido_paterno"]
-            persona.apellido_materno = valores["apellido_materno"]
-
-            solicitante.grupo_sanguineo = valores["grupo_sanguineo"]
-            solicitante.estatura = valores["estatura"]
-            solicitante.edad = valores["edad"]
-            solicitante.peso = valores["peso"]
-
-            self.repo.update(libreta, tipo_libreta=tipo_libreta)
+            estado_actual = crear_estado(libreta)
+            libreta = strategy.editar_libreta(estado_actual, cambios, self.repo)
             self.repo.commit()
             return self._to_dto(libreta)
-        except (BusinessRuleError, StrategyPatternError):
+        except (BusinessRuleError, StrategyPatternError, StatePatternError):
             self.repo.rollback()
             raise
         except Exception:

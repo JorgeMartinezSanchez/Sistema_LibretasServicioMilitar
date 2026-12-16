@@ -59,8 +59,10 @@ def create_solicitante():
 @document("Actualizar solicitante", "Solicitantes", body=SOLICITANTE_BODY, path_parameter="solicitante_id")
 @require_auth
 def update_solicitante(solicitante_id: int):
+    rol = (g.current_user.role or "").lower()
     resultado = service("solicitante").update_solicitante(
         solicitante_id,
+        rol,
         parse_dto(SolicitanteDTO_Input),
     )
     return jsonify(to_json(resultado)), 200

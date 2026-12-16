@@ -78,8 +78,6 @@ def update_libreta(libreta_id: int):
 @require_auth
 def update_libreta_contenido(libreta_id: int):
     rol = (g.current_user.role or "").lower()
-    if rol != "registrador":
-        return jsonify(error="permiso_denegado", mensaje="Solo el registrador puede editar libretas."), 403
     resultado = service("libreta").update_contenido(
         libreta_id,
         rol,

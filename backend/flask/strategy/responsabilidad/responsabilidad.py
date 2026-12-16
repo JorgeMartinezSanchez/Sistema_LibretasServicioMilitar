@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from ...repository.libreta_repository import LibretaRepository
     from ...repository.tipo_libreta_repository import TipoLibretaRepository
     from ...repository.solicitante_repository import SolicitanteRepository
+    from ...state.libreta import LibretaState
 
 class Responsabilidad(ABC):
 
@@ -68,4 +69,22 @@ class Responsabilidad(ABC):
       new_solicitante: Solicitante,
       repoSolicitante: SolicitanteRepository
   ) -> Solicitante | None:
+    pass
+
+  @abstractmethod
+  def editar_solicitante(
+      self,
+      repoSolicitante: SolicitanteRepository,
+      solicitante: Solicitante,
+      **cambios,
+  ) -> Solicitante:
+    pass
+
+  @abstractmethod
+  def editar_libreta(
+      self,
+      estado_actual: LibretaState,
+      cambios: dict,
+      repoLibreta: LibretaRepository,
+  ) -> Libreta:
     pass

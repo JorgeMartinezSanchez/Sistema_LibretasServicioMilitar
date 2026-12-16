@@ -27,6 +27,10 @@ def register_error_handlers(app):
     def accion_no_permitida_para_el_rol(error):
         return error_json("accion_no_permitida", str(error), 403)
 
+    @app.errorhandler(StatePatternError)
+    def accion_no_permitida_para_el_estado(error):
+        return error_json("estado_no_permitido", str(error), 400)
+
     @app.errorhandler(HTTPException)
     def error_http(error):
         # 404 de una URL que no existe, 405 de un método no permitido, etc.
@@ -47,4 +51,7 @@ class NotFoundError(BusinessRuleError):
     """El recurso pedido no existe. Se responde con 404."""
 
 class StrategyPatternError(Exception):
+    """Cuando seleccionas un metodo que no corresponde a un strategy."""
+
+class StatePatternError(Exception):
     """Cuando seleccionas un metodo que no corresponde a un strategy."""
