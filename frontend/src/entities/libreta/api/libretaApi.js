@@ -2,7 +2,7 @@ import { flaskApi } from "@/shared/api";
 
 export const libretaKeys = {
   all: ["flask", "libretas"],
-  list: (role, page, pageSize) => ["flask", "libretas", role, page, pageSize],
+  list: (role, page, pageSize, search = "") => ["flask", "libretas", role, page, pageSize, search],
   detail: (id) => ["flask", "libreta", id],
   solicitantes: (search, page) => ["flask", "solicitantes-sin-libreta", search, page],
   grupos: ["flask", "grupos"],
@@ -10,8 +10,8 @@ export const libretaKeys = {
   parte: ["flask", "libretas", "parte"],
 };
 
-export const getLibretas = ({ page = 1, pageSize = 50, signal } = {}) =>
-  flaskApi.get("/libretas/", { params: { page, page_size: pageSize }, signal });
+export const getLibretas = ({ page = 1, pageSize = 50, search = "", signal } = {}) =>
+  flaskApi.get("/libretas/", { params: { page, page_size: pageSize, q: search }, signal });
 export const getLibreta = (id, { signal } = {}) => flaskApi.get(`/libretas/${id}`, { signal });
 export const getSolicitantesSinLibreta = ({ search = "", page = 1, signal } = {}) =>
   flaskApi.get("/solicitantes/sin-libreta", { params: { q: search, page, page_size: 50 }, signal });

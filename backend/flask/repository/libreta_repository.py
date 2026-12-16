@@ -9,13 +9,13 @@ class LibretaRepository(Repository):
     model = Libreta
     default_order = (Libreta.id,)
 
-    def getAll(self, rspnsb: Responsabilidad, page: int | None = None, page_size: int | None = None) -> list[Libreta]:
+    def getAll(self, rspnsb: Responsabilidad, page: int | None = None, page_size: int | None = None, search: str = "") -> list[Libreta]:
         if page is None:
             return rspnsb.obtener_libretas(self.session)
-        return rspnsb.obtener_libretas(self.session, page, page_size)
+        return rspnsb.obtener_libretas(self.session, page, page_size, search)
 
-    def count_by_strategy(self, rspnsb: Responsabilidad) -> int:
-        return rspnsb.contar_libretas(self.session)
+    def count_by_strategy(self, rspnsb: Responsabilidad, search: str = "") -> int:
+        return rspnsb.contar_libretas(self.session, search)
 
     def set_revisado(self, rspnsb: Responsabilidad, libreta_id, numero_lib: str, estado_: EstadoLibreta) -> Libreta:
         return rspnsb.set_revisado(self.session, libreta_id, numero_lib, estado_)

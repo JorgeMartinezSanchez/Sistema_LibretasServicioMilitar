@@ -16,17 +16,18 @@ if TYPE_CHECKING:
 
 class ResponsabilidadRegistrador(Responsabilidad):
 
-  def _consulta_libretas(self, db_session):
-    return db_session.query(Libreta).filter(
+  def _consulta_libretas(self, db_session, search: str = ""):
+    query = db_session.query(Libreta).filter(
             or_(
                 Libreta.estado == EstadoLibreta.DEVUELTO_PARA_CORRECCION,
                 Libreta.estado == EstadoLibreta.REGISTRADO,
                 Libreta.estado == EstadoLibreta.ENVIADO,
             )
         )
+    return self._filtrar_por_nombre(query, search)
 
-  def obtener_libretas(self, db_session, page=None, page_size=None):
-    query = self._consulta_libretas(db_session).options(
+  def obtener_libretas(self, db_session, page=None, page_size=None, search: str = ""):
+    query = self._consulta_libretas(db_session, search).options(
             joinedload(Libreta.solicitante).joinedload(Solicitante.grupo),
             joinedload(Libreta.solicitante).joinedload(Solicitante.persona),
             joinedload(Libreta.tipo_libreta),
@@ -35,8 +36,8 @@ class ResponsabilidadRegistrador(Responsabilidad):
       query = query.offset((page - 1) * page_size).limit(page_size)
     return query.all()
 
-  def contar_libretas(self, db_session):
-    return self._consulta_libretas(db_session).with_entities(func.count(Libreta.id)).scalar() or 0
+  def contar_libretas(self, db_session, search: str = ""):
+    return self._consulta_libretas(db_session, search).with_entities(func.count(Libreta.id)).scalar() or 0
   
   def get_parte(self,
                 libretaRepo: LibretaRepository,

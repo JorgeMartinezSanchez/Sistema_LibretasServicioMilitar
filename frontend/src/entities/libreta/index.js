@@ -11,3 +11,4 @@ export {
   setLibretaEstado,
   updateLibretaContenido,
 } from "./api/libretaApi";
+export { LibretaSearchBar } from "./ui/LibretaSearchBar";

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/entities/session";
 import { UserAccountMenu } from "@/features/auth/user-menu";
-import { getLibreta, getLibretas, libretaKeys, setLibretaEstado } from "@/entities/libreta";
+import { LibretaSearchBar, getLibreta, getLibretas, libretaKeys, setLibretaEstado } from "@/entities/libreta";
 import { formatDate } from "@/shared/lib";
 import { Button, EmptyState, Modal, Pagination, QueryState } from "@/shared/ui";
 import logo from "@/shared/assets/logo.png";
@@ -20,11 +20,12 @@ export function RecepcionistaPage() {
   const { user } = useSession();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+  const [search, setSearch] = useState("");
   const [libretaSeleccionada, setLibretaSeleccionada] = useState(null);
 
   const libretasQuery = useQuery({
-    queryKey: libretaKeys.list("recepcionista", page, pageSize),
-    queryFn: ({ signal }) => getLibretas({ page, pageSize, signal }),
+    queryKey: libretaKeys.list("recepcionista", page, pageSize, search),
+    queryFn: ({ signal }) => getLibretas({ page, pageSize, search, signal }),
     placeholderData: (previous) => previous,
   });
   const detalleQuery = useQuery({
@@ -56,8 +57,20 @@ export function RecepcionistaPage() {
           <div><p className="recepcionista-eyebrow">Revisión de trámites</p><h1>Libretas recibidas</h1><p>Revisa los datos y marca cada libreta como revisada o devuelta para corrección.</p></div>
         </header>
 
+        <LibretaSearchBar
+          value={search}
+          onChange={(next) => { setSearch(next); setPage(1); }}
+          onClear={() => { setSearch(""); setPage(1); }}
+          isFetching={libretasQuery.isFetching && !libretasQuery.isPending}
+        />
+
         <QueryState query={libretasQuery} loadingLabel="Cargando libretas…">
-          {libretas.length === 0 ? <EmptyState title="No hay libretas para mostrar" /> : (
+          {libretas.length === 0 ? (
+            <EmptyState
+              title={search ? "No hay libretas que coincidan con la búsqueda" : "No hay libretas para mostrar"}
+              action={search ? <Button variant="secondary" onClick={() => { setSearch(""); setPage(1); }}>Limpiar búsqueda</Button> : undefined}
+            />
+          ) : (
             <>
               <div className="recepcionista-table-wrap">
                 <table className="recepcionista-table">

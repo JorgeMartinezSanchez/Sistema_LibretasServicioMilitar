@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/entities/session";
 import { UserAccountMenu } from "@/features/auth/user-menu";
 import {
+  LibretaSearchBar,
   createLibreta,
   createSolicitante,
   getLibretas,
@@ -56,6 +57,7 @@ export function RegistradorPage() {
   const { user } = useSession();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+  const [search, setSearch] = useState("");
   const [modalAbierto, setModalAbierto] = useState(false);
   const [agregarSolicitante, setAgregarSolicitante] = useState(false);
   const [busqueda, setBusqueda] = useState("");
@@ -70,8 +72,8 @@ export function RegistradorPage() {
   const [errorEdicion, setErrorEdicion] = useState("");
 
   const libretasQuery = useQuery({
-    queryKey: libretaKeys.list("registrador", page, pageSize),
-    queryFn: ({ signal }) => getLibretas({ page, pageSize, signal }),
+    queryKey: libretaKeys.list("registrador", page, pageSize, search),
+    queryFn: ({ signal }) => getLibretas({ page, pageSize, search, signal }),
     placeholderData: (previous) => previous,
   });
   const solicitantesQuery = useQuery({
@@ -237,8 +239,20 @@ export function RegistradorPage() {
           <Button onClick={abrirModal}>＋ Registrar nueva libreta</Button>
         </header>
 
+        <LibretaSearchBar
+          value={search}
+          onChange={(next) => { setSearch(next); setPage(1); }}
+          onClear={() => { setSearch(""); setPage(1); }}
+          isFetching={libretasQuery.isFetching && !libretasQuery.isPending}
+        />
+
         <QueryState query={libretasQuery} loadingLabel="Cargando libretas…">
-          {rows.length === 0 ? <EmptyState title="Todavía no hay libretas para registrar" /> : (
+          {rows.length === 0 ? (
+            <EmptyState
+              title={search ? "No hay libretas que coincidan con la búsqueda" : "Todavía no hay libretas para registrar"}
+              action={search ? <Button variant="secondary" onClick={() => { setSearch(""); setPage(1); }}>Limpiar búsqueda</Button> : undefined}
+            />
+          ) : (
             <>
               <div className="registrador-table-wrap">
                 <table className="registrador-table">

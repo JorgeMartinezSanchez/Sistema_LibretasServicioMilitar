@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/entities/session";
 import { UserAccountMenu } from "@/features/auth/user-menu";
-import { getLibretas, libretaKeys, setLibretaEstado } from "@/entities/libreta";
+import { LibretaSearchBar, getLibretas, libretaKeys, setLibretaEstado } from "@/entities/libreta";
 import { formatDate } from "@/shared/lib";
 import { Button, EmptyState, Pagination, QueryState } from "@/shared/ui";
 import logo from "@/shared/assets/logo.png";
@@ -27,10 +27,11 @@ export function EntregadorPage() {
   const { user } = useSession();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+  const [search, setSearch] = useState("");
 
   const libretasQuery = useQuery({
-    queryKey: libretaKeys.list("entregador", page, pageSize),
-    queryFn: ({ signal }) => getLibretas({ page, pageSize, signal }),
+    queryKey: libretaKeys.list("entregador", page, pageSize, search),
+    queryFn: ({ signal }) => getLibretas({ page, pageSize, search, signal }),
     placeholderData: (previous) => previous,
   });
   const cambiarEstado = useMutation({
@@ -51,8 +52,19 @@ export function EntregadorPage() {
         <header className="entregador-heading">
           <div><p className="entregador-eyebrow">Entrega y reversión</p><h1>Seguimiento de libretas</h1><p>Consulta el plazo de 30 días y actualiza el estado de cada libreta.</p></div>
         </header>
+        <LibretaSearchBar
+          value={search}
+          onChange={(next) => { setSearch(next); setPage(1); }}
+          onClear={() => { setSearch(""); setPage(1); }}
+          isFetching={libretasQuery.isFetching && !libretasQuery.isPending}
+        />
         <QueryState query={libretasQuery} loadingLabel="Cargando libretas…">
-          {rows.length === 0 ? <EmptyState title="No hay libretas para mostrar" /> : (
+          {rows.length === 0 ? (
+            <EmptyState
+              title={search ? "No hay libretas que coincidan con la búsqueda" : "No hay libretas para mostrar"}
+              action={search ? <Button variant="secondary" onClick={() => { setSearch(""); setPage(1); }}>Limpiar búsqueda</Button> : undefined}
+            />
+          ) : (
             <>
               <div className="entregador-table-wrap">
                 <table className="entregador-table">

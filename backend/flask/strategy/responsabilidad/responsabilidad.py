@@ -3,7 +3,9 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
-from ...models import Libreta, EstadoLibreta, Solicitante
+from sqlalchemy import and_, or_
+
+from ...models import EstadoLibreta, Libreta, Persona, Solicitante
 
 if TYPE_CHECKING:
     from ...repository.libreta_repository import LibretaRepository
@@ -11,6 +13,27 @@ if TYPE_CHECKING:
     from ...repository.solicitante_repository import SolicitanteRepository
 
 class Responsabilidad(ABC):
+
+  @staticmethod
+  def _filtrar_por_nombre(query, search: str = ""):
+    terms = (search or "").split()
+    if not terms:
+      return query
+    return query.filter(
+        Libreta.solicitante.has(
+            Solicitante.persona.has(
+                and_(*(
+                    or_(
+                        Persona.primer_nombre.ilike(f"%{term}%"),
+                        Persona.segundo_nombre.ilike(f"%{term}%"),
+                        Persona.apellido_paterno.ilike(f"%{term}%"),
+                        Persona.apellido_materno.ilike(f"%{term}%"),
+                    )
+                    for term in terms
+                ))
+            )
+        )
+    )
 
   @abstractmethod
   def obtener_libretas(self, db_session) -> list[Libreta]:

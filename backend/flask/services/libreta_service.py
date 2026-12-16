@@ -66,7 +66,7 @@ class LibretaService(Services):
             days_remaining_30_days=dias_restantes,
         )
 
-    def get_libretas(self, user_role: str, page: int = 1, page_size: int = 50):
+    def get_libretas(self, user_role: str, page: int = 1, page_size: int = 50, search: str = ""):
         try:
             user_role = (user_role or "").strip().lower()
             strategy: Responsabilidad = self.strategy.get(user_role)
@@ -74,8 +74,8 @@ class LibretaService(Services):
                 raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
 
             if user_role in ("registrador", "recepcionista", "entregador"):
-                total = self.repo.count_by_strategy(strategy)
-                libretas: list[Libreta] = self.repo.getAll(strategy, page, page_size)
+                total = self.repo.count_by_strategy(strategy, search)
+                libretas: list[Libreta] = self.repo.getAll(strategy, page, page_size, search)
                 return {
                     "count": total,
                     "page": page,

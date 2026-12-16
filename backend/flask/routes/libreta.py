@@ -14,6 +14,7 @@ bp = Blueprint("libretas", __name__, url_prefix="/libretas")
 @document("Listar libretas visibles para el rol autenticado", "Libretas", query_parameters=[
     {"name": "page", "in": "query", "type": "integer", "default": 1},
     {"name": "page_size", "in": "query", "type": "integer", "default": 50, "maximum": 100},
+    {"name": "q", "in": "query", "type": "string"},
 ])
 @require_auth
 def get_libretas():
@@ -26,7 +27,8 @@ def get_libretas():
             raise BadRequest("page y page_size deben ser números enteros.") from error
         if page < 1 or page_size < 1 or page_size > 100:
             raise BadRequest("page debe ser mayor que 0 y page_size debe estar entre 1 y 100.")
-        resultado = service("libreta").get_libretas(rol, page, page_size)
+        search = (request.args.get("q") or request.args.get("search") or "").strip()
+        resultado = service("libreta").get_libretas(rol, page, page_size, search)
     else:
         resultado = service("libreta").get_libretas(rol)
     return jsonify(to_json(resultado))
