@@ -19,5 +19,6 @@ export const getGrupos = ({ signal } = {}) => flaskApi.get("/grupos/", { signal 
 export const getTiposLibreta = ({ signal } = {}) => flaskApi.get("/tipos-libretas/", { signal });
 export const createSolicitante = (data) => flaskApi.post("/solicitantes/", data);
 export const createLibreta = (data) => flaskApi.post("/libretas/", data);
+export const updateLibretaContenido = (id, data) => flaskApi.put(`/libretas/${id}/contenido`, data);
 export const setLibretaEstado = (id, estado) => flaskApi.patch(`/libretas/${id}/estado`, { estado });
 export const getParte = ({ signal } = {}) => flaskApi.get("/libretas/parte", { signal });

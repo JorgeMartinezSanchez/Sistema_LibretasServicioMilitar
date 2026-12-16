@@ -25,8 +25,8 @@
 .entregador-state--revertido { background: #ecebe4; color: #3f4135; }
 .entregador-deadline { display: block; min-width: 115px; text-align: center; }
 .entregador-deadline--late { color: #a3271f; font-weight: 750; }
-.entregador-actions { display: grid; gap: .35rem; min-width: 105px; }
-.entregador-actions .ui-button { min-height: 2rem; padding: .25rem .65rem; font-size: .82rem; }
+.entregador-actions { display: grid; gap: .35rem; min-width: 175px; }
+.entregador-actions .ui-button { min-height: 2rem; padding: .25rem .65rem; font-size: .82rem; white-space: nowrap; }
 .entregador-error { margin: .8rem 0 0; padding: .65rem .8rem; border-radius: 8px; background: #fbe9e7; color: #a3271f; }
 .entregador-page .ui-pagination { margin-top: 1rem; }
 @media (max-width: 800px) {

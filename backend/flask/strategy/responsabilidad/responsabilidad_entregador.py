@@ -47,11 +47,14 @@ class ResponsabilidadEntregador(Responsabilidad):
     if estado == EstadoLibreta.ENTREGADO:
       if libreta.estado not in (EstadoLibreta.REVISADO, EstadoLibreta.POR_REVERTIR):
         raise BusinessRuleError("Solo se pueden entregar libretas revisadas o por revertir.")
+    elif estado == EstadoLibreta.POR_REVERTIR:
+      if libreta.estado != EstadoLibreta.REVISADO:
+        raise BusinessRuleError("Solo se pueden marcar por revertir libretas en estado revisado.")
     elif estado == EstadoLibreta.REVERTIDO:
-      if libreta.estado not in (EstadoLibreta.REVISADO, EstadoLibreta.POR_REVERTIR):
-        raise BusinessRuleError("Esta libreta no se puede revertir desde su estado actual.")
+      if libreta.estado != EstadoLibreta.POR_REVERTIR:
+        raise BusinessRuleError("Solo se pueden revertir definitivamente libretas en estado por revertir.")
     else:
-      raise BusinessRuleError("El entregador solo puede entregar o revertir libretas.")
+      raise BusinessRuleError("El entregador solo puede entregar, marcar por revertir o revertir libretas.")
     libreta.estado = estado
     libreta.fecha_de_estado = date.today()
     db_session.flush()

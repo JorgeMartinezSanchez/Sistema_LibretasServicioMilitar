@@ -1,8 +1,13 @@
 import logging
 from datetime import date
 
-from ..dtos.libreta_dtos import LibretaDTO_Input, LibretaDTO_Output, LibretaDTO_Output30DaysDue
-from ..errors import BusinessRuleError, NotFoundError
+from ..dtos.libreta_dtos import (
+    LibretaContenidoDTO_Input,
+    LibretaDTO_Input,
+    LibretaDTO_Output,
+    LibretaDTO_Output30DaysDue,
+)
+from ..errors import BusinessRuleError, NotFoundError, StrategyPatternError
 from ..models import EstadoLibreta, Libreta, Militar, Solicitante, Grupo, TipoLibreta
 from ..repository import (
     GrupoRepository,
@@ -94,15 +99,12 @@ class LibretaService(Services):
     def create_libreta(self, user_role, input_libreta: LibretaDTO_Input) -> LibretaDTO_Output:
         try:
             strategy: Responsabilidad = self.strategy.get(user_role)
-            grupo: Grupo | None = self.grupo_repo.getOne(input_libreta.grupo_id)
             solicitante: Solicitante | None = self.solicitante_repo.getOne(input_libreta.solicitante_id)
             militar: Militar | None = self.militar_repo.getOne(input_libreta.militar_id)
             tipo_libreta: TipoLibreta | None = self.tipo_libreta_repo.getOne(input_libreta.tipo_libreta_id)
 
             if strategy is None:
                 raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
-            if grupo is None:
-                raise NotFoundError(f"No existe el grupo id={input_libreta.grupo_id}.")
             if solicitante is None:
                 raise NotFoundError(f"No existe el solicitante id={input_libreta.solicitante_id}.")
             if militar is None:
@@ -115,7 +117,8 @@ class LibretaService(Services):
                 )
 
             # Grupo pertenece a Solicitante; Libreta.grupo conserva el formato YYYY + letra.
-            solicitante.grupo_id = grupo.id
+            grupo = solicitante.grupo or self.grupo_repo.obtener_disponible()
+            solicitante.grupo = grupo
             hoy = date.today()
             new_libreta = Libreta(
                 solicitante=solicitante,
@@ -124,7 +127,6 @@ class LibretaService(Services):
                 numero="",
                 fecha_de_estado=hoy,
                 estado=EstadoLibreta.REGISTRADO,
-                grupo=grupo.nombre,
             )
 
             creada = strategy.registrar_libretas(new_libreta, self.repo)
@@ -161,12 +163,9 @@ class LibretaService(Services):
             if libreta is None:
                 raise NotFoundError(f"No existe la libreta id={libreta_id}.")
 
-            grupo = self.grupo_repo.getOne(datos.grupo_id)
             solicitante = self.solicitante_repo.getOne(datos.solicitante_id)
             militar = self.militar_repo.getOne(datos.militar_id)
             tipo_libreta = self.tipo_libreta_repo.getOne(datos.tipo_libreta_id)
-            if grupo is None:
-                raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
             if solicitante is None:
                 raise NotFoundError(f"No existe el solicitante id={datos.solicitante_id}.")
             if militar is None:
@@ -176,13 +175,11 @@ class LibretaService(Services):
             if solicitante.libreta is not None and solicitante.libreta.id != libreta.id:
                 raise BusinessRuleError(f"El solicitante id={solicitante.id} ya tiene otra libreta.")
 
-            solicitante.grupo_id = grupo.id
             self.repo.update(
                 libreta,
                 solicitante=solicitante,
                 militar=militar,
                 tipo_libreta=tipo_libreta,
-                grupo=grupo.nombre,
             )
             self.repo.commit()
             return self._to_dto(libreta)
@@ -192,6 +189,59 @@ class LibretaService(Services):
         except Exception:
             self.repo.rollback()
             logger.exception("Error al actualizar la libreta id=%s", libreta_id)
+            raise
+        finally:
+            self.repo.close()
+
+    def update_contenido(
+        self,
+        libreta_id: int,
+        user_role: str,
+        datos: LibretaContenidoDTO_Input,
+    ) -> LibretaDTO_Output:
+        """Actualiza los datos del solicitante y tipo de una libreta devuelta para corrección."""
+        try:
+            user_role = (user_role or "").strip().lower()
+            if user_role != "registrador":
+                raise StrategyPatternError("Solo el registrador puede editar el contenido de una libreta.")
+
+            libreta = self.repo.getOne(libreta_id)
+            if libreta is None:
+                raise NotFoundError(f"No existe la libreta id={libreta_id}.")
+            if libreta.estado != EstadoLibreta.DEVUELTO_PARA_CORRECCION:
+                raise BusinessRuleError(
+                    "Solo se puede editar el contenido de libretas en estado devuelto para corrección."
+                )
+
+            if isinstance(datos.tipo_libreta_id, bool) or not isinstance(datos.tipo_libreta_id, int):
+                raise BusinessRuleError("El tipo de libreta es inválido.")
+            tipo_libreta = self.tipo_libreta_repo.getOne(datos.tipo_libreta_id)
+            if tipo_libreta is None:
+                raise NotFoundError(f"No existe el tipo de libreta id={datos.tipo_libreta_id}.")
+
+            valores = self._validar_contenido(datos)
+            solicitante = libreta.solicitante
+            persona = solicitante.persona
+
+            persona.primer_nombre = valores["primer_nombre"]
+            persona.segundo_nombre = valores["segundo_nombre"]
+            persona.apellido_paterno = valores["apellido_paterno"]
+            persona.apellido_materno = valores["apellido_materno"]
+
+            solicitante.grupo_sanguineo = valores["grupo_sanguineo"]
+            solicitante.estatura = valores["estatura"]
+            solicitante.edad = valores["edad"]
+            solicitante.peso = valores["peso"]
+
+            self.repo.update(libreta, tipo_libreta=tipo_libreta)
+            self.repo.commit()
+            return self._to_dto(libreta)
+        except (BusinessRuleError, StrategyPatternError):
+            self.repo.rollback()
+            raise
+        except Exception:
+            self.repo.rollback()
+            logger.exception("Error al editar el contenido de la libreta id=%s", libreta_id)
             raise
         finally:
             self.repo.close()
@@ -290,11 +340,55 @@ class LibretaService(Services):
             self.repo.close()
 
     @staticmethod
+    def _validar_contenido(datos: LibretaContenidoDTO_Input) -> dict:
+        textos = {
+            "primer_nombre": datos.primer_nombre,
+            "segundo_nombre": "" if datos.segundo_nombre is None else datos.segundo_nombre,
+            "apellido_paterno": datos.apellido_paterno,
+            "apellido_materno": datos.apellido_materno,
+            "grupo_sanguineo": datos.grupo_sanguineo,
+            "estatura": datos.estatura,
+        }
+        if any(not isinstance(valor, str) for valor in textos.values()):
+            raise BusinessRuleError("Los campos de texto deben ser cadenas válidas.")
+
+        valores = {campo: valor.strip() for campo, valor in textos.items()}
+        obligatorios = (
+            "primer_nombre", "apellido_paterno", "apellido_materno",
+            "grupo_sanguineo", "estatura",
+        )
+        if any(not valores[campo] for campo in obligatorios):
+            raise BusinessRuleError("Los nombres, apellidos, grupo sanguíneo y estatura son obligatorios.")
+
+        limites = {
+            "primer_nombre": 50,
+            "segundo_nombre": 50,
+            "apellido_paterno": 50,
+            "apellido_materno": 50,
+            "grupo_sanguineo": 5,
+            "estatura": 10,
+        }
+        for campo, limite in limites.items():
+            if len(valores[campo]) > limite:
+                raise BusinessRuleError(f"El campo '{campo}' no puede superar {limite} caracteres.")
+
+        if isinstance(datos.edad, bool) or not isinstance(datos.edad, int) or datos.edad < 0:
+            raise BusinessRuleError("La edad debe ser un número entero mayor o igual a 0.")
+        if isinstance(datos.peso, bool) or not isinstance(datos.peso, (int, float)) or datos.peso < 0:
+            raise BusinessRuleError("El peso debe ser un número mayor o igual a 0.")
+
+        valores["edad"] = datos.edad
+        valores["peso"] = float(datos.peso)
+        return valores
+
+    @staticmethod
     def _to_dto(libreta: Libreta) -> LibretaDTO_Output:
         persona = libreta.solicitante.persona
         solicitante = libreta.solicitante
         return LibretaDTO_Output(
             id=libreta.id,
+            solicitante_id=libreta.solicitante_id,
+            tipo_libreta_id=libreta.tipo_libreta_id,
             primer_nombre=persona.primer_nombre,
             segundo_nombre=persona.segundo_nombre,
             apellido_materno=persona.apellido_materno,

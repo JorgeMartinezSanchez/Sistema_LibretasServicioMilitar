@@ -18,7 +18,7 @@ class Grupo(db.Model):
     __table_args__ = {"schema": "content"}
 
     id = db.Column(db.BigInteger, primary_key=True)
-    nombre = db.Column(db.String(3), nullable=False)
+    nombre = db.Column(db.String(200), nullable=False)
 
     solicitantes = db.relationship("Solicitante", back_populates="grupo")
 

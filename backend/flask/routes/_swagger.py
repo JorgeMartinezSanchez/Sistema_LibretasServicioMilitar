@@ -40,7 +40,7 @@ def document(summary, tag, body=None, path_parameter=None, success=200, auth_req
 GRUPO_BODY = {
     "type": "object",
     "required": ["nombre"],
-    "properties": {"nombre": {"type": "string", "example": "A"}},
+    "properties": {"nombre": {"type": "string", "example": "G-1"}},
 }
 
 MILITAR_BODY = {
@@ -57,7 +57,7 @@ MILITAR_BODY = {
 
 SOLICITANTE_BODY = {
     "type": "object",
-    "required": ["primer_nombre", "segundo_nombre", "apellido_paterno", "apellido_materno", "grupo_sanguineo", "estatura", "edad", "peso", "grupo_id"],
+    "required": ["primer_nombre", "segundo_nombre", "apellido_paterno", "apellido_materno", "grupo_sanguineo", "estatura", "edad", "peso"],
     "properties": {
         "primer_nombre": {"type": "string", "example": "Juan"},
         "segundo_nombre": {"type": "string", "x-nullable": True, "example": "Carlos"},
@@ -79,11 +79,29 @@ TIPO_LIBRETA_BODY = {
 
 LIBRETA_BODY = {
     "type": "object",
-    "required": ["solicitante_id", "militar_id", "tipo_libreta_id", "grupo_id"],
+    "required": ["solicitante_id", "militar_id", "tipo_libreta_id"],
     "properties": {
         "solicitante_id": {"type": "integer", "example": 1},
         "militar_id": {"type": "integer", "example": 1},
         "tipo_libreta_id": {"type": "integer", "example": 1},
-        "grupo_id": {"type": "integer", "example": 1},
+    },
+}
+
+LIBRETA_CONTENIDO_BODY = {
+    "type": "object",
+    "required": [
+        "primer_nombre", "segundo_nombre", "apellido_paterno", "apellido_materno",
+        "grupo_sanguineo", "estatura", "edad", "peso", "tipo_libreta_id",
+    ],
+    "properties": {
+        "primer_nombre": {"type": "string", "example": "Juan"},
+        "segundo_nombre": {"type": "string", "x-nullable": True, "example": "Carlos"},
+        "apellido_paterno": {"type": "string", "example": "Perez"},
+        "apellido_materno": {"type": "string", "example": "Lopez"},
+        "grupo_sanguineo": {"type": "string", "example": "O+"},
+        "estatura": {"type": "string", "example": "1.75"},
+        "edad": {"type": "integer", "example": 18},
+        "peso": {"type": "number", "format": "float", "example": 70.5},
+        "tipo_libreta_id": {"type": "integer", "example": 1},
     },
 }

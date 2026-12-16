@@ -60,7 +60,14 @@ export function EntregadorPage() {
                   <tbody>{rows.map((item, index) => {
                     const libreta = item.output;
                     const entregado = libreta.estado === "entregado";
+                    const porRevertir = libreta.estado === "por_revertir";
                     const revertido = libreta.estado === "revertido";
+                    const siguienteEstadoReversion = porRevertir ? "revertido" : "por_revertir";
+                    const etiquetaReversion = revertido
+                      ? "Revertido"
+                      : porRevertir
+                        ? "Revertir definitivamente"
+                        : "Revertir";
                     return (
                       <tr key={libreta.id}>
                         <td>{(page - 1) * pageSize + index + 1}</td>
@@ -71,8 +78,8 @@ export function EntregadorPage() {
                         <td>{formatDate(libreta.fecha_de_estado)}</td>
                         <td><span className={`entregador-deadline ${item.isPast30DaysDue ? "entregador-deadline--late" : ""}`}>{plazoDeTreintaDias(item.days_remaining_30_days)}</span></td>
                         <td><div className="entregador-actions">
-                          <Button variant="secondary" disabled={cambiarEstado.isPending || entregado || revertido} loading={cambiarEstado.isPending && cambiarEstado.variables?.id === libreta.id && cambiarEstado.variables?.estado === "entregado"} onClick={() => cambiarEstado.mutate({ id: libreta.id, estado: "entregado" })}>{entregado ? "Entregado" : revertido ? "Revertido" : "Entregar"}</Button>
-                          <Button variant="secondary" disabled={cambiarEstado.isPending || entregado || revertido} loading={cambiarEstado.isPending && cambiarEstado.variables?.id === libreta.id && cambiarEstado.variables?.estado === "revertido"} onClick={() => cambiarEstado.mutate({ id: libreta.id, estado: "revertido" })}>{revertido ? "Revertido" : "Revertir"}</Button>
+                          <Button variant="secondary" disabled={cambiarEstado.isPending || entregado || revertido} loading={cambiarEstado.isPending && cambiarEstado.variables?.id === libreta.id && cambiarEstado.variables?.estado === "entregado"} onClick={() => cambiarEstado.mutate({ id: libreta.id, estado: "entregado" })}>{entregado ? "Entregado" : "Entregar"}</Button>
+                          <Button variant={porRevertir ? "danger" : "secondary"} disabled={cambiarEstado.isPending || entregado || revertido} loading={cambiarEstado.isPending && cambiarEstado.variables?.id === libreta.id && cambiarEstado.variables?.estado === siguienteEstadoReversion} onClick={() => cambiarEstado.mutate({ id: libreta.id, estado: siguienteEstadoReversion })}>{etiquetaReversion}</Button>
                         </div></td>
                       </tr>
                     );

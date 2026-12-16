@@ -96,8 +96,8 @@ class GrupoService(Services):
     @staticmethod
     def _validar_nombre(nombre: str) -> str:
         nombre = nombre.strip()
-        if not nombre or len(nombre) > 3:
-            raise BusinessRuleError("El nombre del grupo debe tener entre 1 y 3 caracteres.")
+        if not nombre or len(nombre) > 200:
+            raise BusinessRuleError("El nombre del grupo debe tener entre 1 y 200 caracteres.")
         return nombre
 
     @staticmethod

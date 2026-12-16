@@ -40,6 +40,7 @@ export function toApiError(status, data) {
     if (typeof data.detail === "string") message = data.detail;
     else if (Array.isArray(data.detail)) message = data.detail.join(" ");
     else if (typeof data.message === "string") message = data.message;
+    else if (typeof data.mensaje === "string") message = data.mensaje;
 
     const fields = Object.entries(data).filter(
       ([key]) => !["detail", "message", "non_field_errors"].includes(key),

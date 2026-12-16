@@ -9,7 +9,7 @@ class SolicitanteDTO_Input:
     estatura: str
     edad: int
     peso: float
-    grupo_id: int
+    grupo_id: int | None = None
 
 @dataclass(frozen=True)
 class SolicitanteDTO_Output:

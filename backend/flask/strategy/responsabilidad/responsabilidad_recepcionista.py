@@ -19,6 +19,7 @@ class ResponsabilidadRecepcionista(Responsabilidad):
   def _consulta_libretas(self, db_session):
     return db_session.query(Libreta).filter(
         or_(
+            Libreta.estado == EstadoLibreta.ENVIADO,
             Libreta.estado == EstadoLibreta.RECIBIDO,
             Libreta.estado == EstadoLibreta.DEVUELTO_PARA_CORRECCION,
             Libreta.estado == EstadoLibreta.REVISADO,
@@ -53,9 +54,20 @@ class ResponsabilidadRecepcionista(Responsabilidad):
       libreta = db_session.get(Libreta, libreta_id)
       if libreta is None:
           return None
-      if estado not in (EstadoLibreta.REVISADO, EstadoLibreta.DEVUELTO_PARA_CORRECCION):
-          raise BusinessRuleError("La recepcionista solo puede marcar la libreta como revisada o devuelta para corrección.")
-      if libreta.estado != EstadoLibreta.RECIBIDO:
+      if estado not in (
+          EstadoLibreta.RECIBIDO,
+          EstadoLibreta.REVISADO,
+          EstadoLibreta.DEVUELTO_PARA_CORRECCION,
+      ):
+          raise BusinessRuleError(
+              "La recepcionista solo puede marcar la libreta como recibida, revisada o devuelta para corrección."
+          )
+      # Para pasar a RECIBIDO, la libreta debe venir de ENVIADO (o del estado previo que definas)
+      if estado == EstadoLibreta.RECIBIDO and libreta.estado not in (
+          EstadoLibreta.ENVIADO,
+      ):
+          raise BusinessRuleError("Solo se pueden recibir libretas que estén en estado enviado.")
+      if estado in (EstadoLibreta.REVISADO, EstadoLibreta.DEVUELTO_PARA_CORRECCION) and libreta.estado != EstadoLibreta.RECIBIDO:
           raise BusinessRuleError("Solo se pueden revisar libretas que estén en estado recibido.")
 
       libreta.numero = numero_libreta

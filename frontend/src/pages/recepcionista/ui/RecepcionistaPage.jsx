@@ -72,9 +72,21 @@ export function RecepcionistaPage() {
                         <td>{libreta.grupo}</td>
                         <td><span className={`recepcionista-state recepcionista-state--${libreta.estado}`}>{ETIQUETAS_ESTADO[libreta.estado] ?? libreta.estado}</span></td>
                         <td>{formatDate(libreta.fecha_de_estado)}</td>
-                        <td>{pendiente
-                          ? <Button variant="secondary" onClick={() => { cambiarEstado.reset(); setLibretaSeleccionada(libreta.id); }}>Ver</Button>
-                          : <span className="recepcionista-seen">Visto</span>}</td>
+                        <td>
+                          {libreta.estado === "enviado" ? (
+                            <Button
+                              loading={cambiarEstado.isPending && cambiarEstado.variables?.id === libreta.id && cambiarEstado.variables?.estado === "recibido"}
+                              disabled={cambiarEstado.isPending}
+                              onClick={() => cambiarEstado.mutate({ id: libreta.id, estado: "recibido" })}
+                            >
+                              Recibir
+                            </Button>
+                          ) : pendiente ? (
+                            <Button variant="secondary" onClick={() => { cambiarEstado.reset(); setLibretaSeleccionada(libreta.id); }}>Ver</Button>
+                          ) : (
+                            <span className="recepcionista-seen">Visto</span>
+                          )}
+                        </td>
                       </tr>
                     );
                   })}</tbody>

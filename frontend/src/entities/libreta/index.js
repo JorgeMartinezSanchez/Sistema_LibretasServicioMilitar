@@ -9,4 +9,5 @@ export {
   getTiposLibreta,
   libretaKeys,
   setLibretaEstado,
+  updateLibretaContenido,
 } from "./api/libretaApi";

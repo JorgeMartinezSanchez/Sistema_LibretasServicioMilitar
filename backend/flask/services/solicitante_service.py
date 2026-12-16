@@ -81,10 +81,14 @@ class SolicitanteService(Services):
             strategy: Responsabilidad = self.strategy.get(user_role)
             if strategy is None:
                 raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
-            grupo = self.grupo_repo.getOne(datos.grupo_id)
-            if grupo is None:
-                raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
             valores = self._validar_datos(datos)
+            if datos.grupo_id is None:
+                grupo = self.grupo_repo.obtener_disponible()
+            else:
+                grupo = self.grupo_repo.getOne(datos.grupo_id)
+                if grupo is None:
+                    raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
+            valores["grupo_id"] = grupo.id
             nombre = self._extraer_persona(valores)
             solicitante = Solicitante(**valores)
             solicitante.persona = Persona(**nombre, solicitante=solicitante)
@@ -110,10 +114,14 @@ class SolicitanteService(Services):
             solicitante = self.repo.getOne(solicitante_id)
             if solicitante is None:
                 raise NotFoundError(f"No existe el solicitante id={solicitante_id}.")
-            grupo = self.grupo_repo.getOne(datos.grupo_id)
-            if grupo is None:
-                raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
             valores = self._validar_datos(datos)
+            if datos.grupo_id is None:
+                valores["grupo_id"] = solicitante.grupo_id
+            else:
+                grupo = self.grupo_repo.getOne(datos.grupo_id)
+                if grupo is None:
+                    raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
+                valores["grupo_id"] = grupo.id
             nombre = self._extraer_persona(valores)
             persona = self.persona_repo.get_by_solicitante_id(solicitante_id)
             if persona is None:
@@ -162,25 +170,44 @@ class SolicitanteService(Services):
 
     @staticmethod
     def _validar_datos(datos: SolicitanteDTO_Input) -> dict:
-        valores = {
-            "primer_nombre": datos.primer_nombre.strip(),
-            "segundo_nombre": datos.segundo_nombre.strip() if datos.segundo_nombre else "",
-            "apellido_paterno": datos.apellido_paterno.strip(),
-            "apellido_materno": datos.apellido_materno.strip(),
-            "grupo_sanguineo": datos.grupo_sanguineo.strip(),
-            "estatura": datos.estatura.strip(),
-            "edad": datos.edad,
-            "peso": datos.peso,
-            "grupo_id": datos.grupo_id,
+        textos = {
+            "primer_nombre": datos.primer_nombre,
+            "segundo_nombre": "" if datos.segundo_nombre is None else datos.segundo_nombre,
+            "apellido_paterno": datos.apellido_paterno,
+            "apellido_materno": datos.apellido_materno,
+            "grupo_sanguineo": datos.grupo_sanguineo,
+            "estatura": datos.estatura,
         }
+        if any(not isinstance(valor, str) for valor in textos.values()):
+            raise BusinessRuleError("Los campos de texto deben ser cadenas válidas.")
+
+        valores = {campo: valor.strip() for campo, valor in textos.items()}
         obligatorios = (
             "primer_nombre", "apellido_paterno", "apellido_materno",
             "grupo_sanguineo", "estatura",
         )
         if any(not valores[campo] for campo in obligatorios):
             raise BusinessRuleError("Los nombres, apellidos, grupo sanguíneo y estatura son obligatorios.")
-        if valores["edad"] < 0 or valores["peso"] < 0:
-            raise BusinessRuleError("La edad y el peso no pueden ser negativos.")
+
+        limites = {
+            "primer_nombre": 50,
+            "segundo_nombre": 50,
+            "apellido_paterno": 50,
+            "apellido_materno": 50,
+            "grupo_sanguineo": 5,
+            "estatura": 10,
+        }
+        for campo, limite in limites.items():
+            if len(valores[campo]) > limite:
+                raise BusinessRuleError(f"El campo '{campo}' no puede superar {limite} caracteres.")
+
+        if isinstance(datos.edad, bool) or not isinstance(datos.edad, int) or datos.edad < 0:
+            raise BusinessRuleError("La edad debe ser un número entero mayor o igual a 0.")
+        if isinstance(datos.peso, bool) or not isinstance(datos.peso, (int, float)) or datos.peso < 0:
+            raise BusinessRuleError("El peso debe ser un número mayor o igual a 0.")
+
+        valores["edad"] = datos.edad
+        valores["peso"] = float(datos.peso)
         return valores
 
     @staticmethod

@@ -19,6 +19,7 @@ class ResponsabilidadRegistrador(Responsabilidad):
   def _consulta_libretas(self, db_session):
     return db_session.query(Libreta).filter(
             or_(
+                Libreta.estado == EstadoLibreta.DEVUELTO_PARA_CORRECCION,
                 Libreta.estado == EstadoLibreta.REGISTRADO,
                 Libreta.estado == EstadoLibreta.ENVIADO,
             )
