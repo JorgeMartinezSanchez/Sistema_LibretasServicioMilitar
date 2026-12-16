@@ -300,7 +300,12 @@ class LibretaService(Services):
             else:
                 if user_role == "registrador" and estado_ != EstadoLibreta.ENVIADO:
                     raise BusinessRuleError("El registrador solo puede enviar libretas.")
-                libreta = self.repo.update(libreta, estado=estado_, fecha_de_estado=date.today())
+                fecha_de_estado = crear_estado(libreta).fecha_para_nuevo_estado(estado_)
+                libreta = self.repo.update(
+                    libreta,
+                    estado=estado_,
+                    fecha_de_estado=fecha_de_estado,
+                )
             self.repo.commit()
             return self._to_dto(libreta)
         except BusinessRuleError:

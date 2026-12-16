@@ -31,3 +31,11 @@ class LibretaState(ABC):
     def validar_edicion(self) -> None:
         """Lanza StatePatternError si el estado actual no permite editar."""
         self.editar({})
+
+    def fecha_para_nuevo_estado(self, estado_nuevo: EstadoLibreta) -> date:
+        """Fecha que se registra al cambiar a ``estado_nuevo``.
+
+        Por defecto un cambio de estado se registra con la fecha de hoy; los
+        estados concretos pueden sobrescribir esta regla.
+        """
+        return date.today()
