@@ -9,9 +9,6 @@ python init_scripts/schema_conn_creation.py
 echo "==> Aplicando migraciones (crea content.civiles/militar/libreta y las tablas de Django)..."
 python manage.py migrate --noinput
 
-echo "==> Recolectando archivos estáticos..."
-python manage.py collectstatic --noinput
-
 echo "==> Asegurando el superusuario inicial..."
 python manage.py init_superuser
 
