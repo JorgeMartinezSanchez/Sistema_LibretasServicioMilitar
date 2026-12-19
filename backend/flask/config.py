@@ -12,8 +12,26 @@ def sqlalchemy_database_uri():
     return uri
 
 
+def cors_allowed_origins():
+    """Orígenes del frontend autorizados a llamar a Flask con credenciales."""
+    raw = os.environ.get("FLASK_CORS_ALLOWED_ORIGINS")
+    if raw:
+        return [origen.strip() for origen in raw.split(",") if origen.strip()]
+
+    domain = os.environ.get("DOMAIN", "").strip() or "8vadivisionlibretas.chickenkiller.com"
+    return [
+        "http://localhost:5173",
+        "http://localhost:5174",
+        f"https://{domain}",
+        f"https://admin.{domain}",
+        f"https://backend.{domain}",
+        f"https://service.{domain}",
+    ]
+
+
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+    CORS_ALLOWED_ORIGINS = cors_allowed_origins()
     JWT_SIGNING_KEY = os.environ.get("JWT_SIGNING_KEY")
     DJANGO_API_URL = os.environ.get("DJANGO_API_URL", "http://django:8000").rstrip("/")
     SQLALCHEMY_DATABASE_URI = sqlalchemy_database_uri()

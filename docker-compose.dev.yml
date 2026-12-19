@@ -17,7 +17,9 @@ services:
       start_period: 120s
 
   django:
-    build: ./backend/django
+    build:
+      context: ./backend/django
+      dockerfile: Dockerfile.dev
     restart: on-failure
     command: python manage.py runserver 0.0.0.0:8000
     environment:
@@ -41,7 +43,9 @@ services:
         condition: service_healthy
 
   flask:
-    build: ./backend/flask
+    build:
+      context: ./backend/flask
+      dockerfile: Dockerfile.dev
     restart: on-failure
     command: flask --app main run --host 0.0.0.0 --port 5000 --debug
     environment:

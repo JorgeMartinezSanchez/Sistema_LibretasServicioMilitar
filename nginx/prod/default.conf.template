@@ -4,7 +4,7 @@
 #    https://${DOMAIN}             -> React (roles normales)
 #    https://admin.${DOMAIN}       -> React (panel de administración)
 #    https://backend.${DOMAIN}     -> Django
-#    https://servicios.${DOMAIN}   -> Flask
+#    https://service.${DOMAIN}   -> Flask
 #
 #  La imagen oficial de nginx reemplaza ${DOMAIN} al arrancar
 #  (/etc/nginx/templates/*.template -> /etc/nginx/conf.d/*.conf).
@@ -50,7 +50,7 @@ upstream flask_api    { server flask:5000;   keepalive 16; }
 server {
     listen 80;
     listen [::]:80;
-    server_name ${DOMAIN} admin.${DOMAIN} backend.${DOMAIN} servicios.${DOMAIN};
+    server_name ${DOMAIN} admin.${DOMAIN} backend.${DOMAIN} service.${DOMAIN};
 
     location /.well-known/acme-challenge/ {
         root /var/www/certbot;
@@ -154,13 +154,13 @@ server {
 }
 
 # =====================================================================
-#  servicios.dominio.com — Flask
+#  service.dominio.com — Flask
 # =====================================================================
 server {
     listen 443 ssl;
     listen [::]:443 ssl;
     http2 on;
-    server_name servicios.${DOMAIN};
+    server_name service.${DOMAIN};
 
     include /etc/nginx/snippets/security-headers.conf;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;

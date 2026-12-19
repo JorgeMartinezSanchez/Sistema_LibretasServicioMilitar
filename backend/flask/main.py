@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, current_app, jsonify, request
 from flasgger import Swagger
 from .config import Config
 from .errors import register_error_handlers
@@ -43,6 +43,18 @@ swagger = Swagger(app, template={
 })
 db.init_app(app)
 register_error_handlers(app)
+
+
+@app.after_request
+def add_cors_headers(response):
+    origin = request.headers.get("Origin")
+    if origin and origin in current_app.config.get("CORS_ALLOWED_ORIGINS", []):
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-CSRFToken"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+        response.headers.add("Vary", "Origin")
+    return response
 
 
 def crear_libreta_service():

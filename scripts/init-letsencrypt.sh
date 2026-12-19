@@ -7,7 +7,7 @@
 #     ./scripts/init-letsencrypt.sh
 #
 #  Antes de correrlo:
-#   1. Los registros DNS (tipo A) de dominio, admin., backend. y servicios.
+#   1. Los registros DNS (tipo A) de dominio, admin., backend. y service.
 #      deben apuntar a la IP del servidor.
 #   2. Los puertos 80 y 443 deben estar abiertos en el firewall.
 #   3. Debe existir el archivo .env con DOMAIN y CERTBOT_EMAIL configurados.
@@ -27,7 +27,7 @@ set -a; source .env; set +a
 STAGING="${CERTBOT_STAGING:-0}"
 
 COMPOSE="docker compose -f docker-compose.yml -f docker-compose.prod.yml"
-DOMAINS=("$DOMAIN" "admin.$DOMAIN" "backend.$DOMAIN" "servicios.$DOMAIN")
+DOMAINS=("$DOMAIN" "admin.$DOMAIN" "backend.$DOMAIN" "service.$DOMAIN")
 LIVE="/etc/letsencrypt/live/$DOMAIN"
 
 mkdir -p ./certbot/conf ./certbot/www

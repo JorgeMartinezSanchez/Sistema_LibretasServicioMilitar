@@ -26,6 +26,28 @@ def env_list(name, default=""):
     return [v.strip() for v in os.environ.get(name, default).split(",") if v.strip()]
 
 
+# Dominio de producción y sus subdominios. Se puede cambiar con DOMAIN en .env.
+SITE_DOMAIN = os.environ.get("DOMAIN", "").strip() or "8vadivisionlibretas.chickenkiller.com"
+SITE_HOSTS = ",".join(
+    [
+        SITE_DOMAIN,
+        f"admin.{SITE_DOMAIN}",
+        f"backend.{SITE_DOMAIN}",
+        f"service.{SITE_DOMAIN}",
+    ]
+)
+SITE_ORIGINS = ",".join(
+    [
+        "http://localhost:5173",
+        "http://localhost:5174",
+        f"https://{SITE_DOMAIN}",
+        f"https://admin.{SITE_DOMAIN}",
+        f"https://backend.{SITE_DOMAIN}",
+        f"https://service.{SITE_DOMAIN}",
+    ]
+)
+
+
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
     "django-insecure-ic#+8(99+4ja9dzt2)2j)0ft70rkw7%wwxuq*)%mle27%dsb#)",  # solo para desarrollo
@@ -34,7 +56,13 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() == "true"
 
-ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,django,172.19.0.6")
+ALLOWED_HOSTS = env_list(
+    "DJANGO_ALLOWED_HOSTS",
+    f"localhost,127.0.0.1,django,172.19.0.6,{SITE_HOSTS}",
+)
+
+# Detrás de nginx, X-Forwarded-Proto indica si la petición original era HTTPS.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
@@ -152,6 +180,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Destino de `collectstatic`; nginx lo monta en /var/www/django-static.
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
@@ -184,7 +215,7 @@ SIMPLE_JWT = {
 }
 
 # Cookie del JWT. En producción: JWT_COOKIE_DOMAIN=.dominio.com para que la
-# compartan dominio.com, admin.dominio.com y servicios.dominio.com.
+# compartan dominio.com, admin.dominio.com y service.dominio.com.
 JWT_COOKIE = {
     "NAME": "access",
     "DOMAIN": os.environ.get("JWT_COOKIE_DOMAIN") or None,
@@ -195,9 +226,9 @@ JWT_COOKIE = {
 # CSRF: el frontend lee la cookie csrftoken y la manda en X-CSRFToken.
 CSRF_COOKIE_DOMAIN = os.environ.get("JWT_COOKIE_DOMAIN") or None
 CSRF_COOKIE_SECURE = not DEBUG
-CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:5173,http://localhost:5174")
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", SITE_ORIGINS)
 
 # CORS: solo hace falta cuando el frontend llama a otra URL (Docker/producción).
 # Con el proxy de Vite en desarrollo las peticiones son del mismo origen.
-CORS_ALLOWED_ORIGINS = env_list("DJANGO_CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:5174")
+CORS_ALLOWED_ORIGINS = env_list("DJANGO_CORS_ALLOWED_ORIGINS", SITE_ORIGINS)
 CORS_ALLOW_CREDENTIALS = True

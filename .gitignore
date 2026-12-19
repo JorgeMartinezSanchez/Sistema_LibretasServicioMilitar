@@ -4,3 +4,5 @@ __pycache__/
 .env
 .vscode
 install-arch.sh
+.pem_keys/
+setup*.sh

@@ -9,12 +9,14 @@ docker compose -f docker-compose.dev.yml up --build   # desde la raíz del repo
 Levanta PostgreSQL, Django (:8000), Flask (:5000) y las dos apps React
 (:5173 y :5174) con recarga automática; ver comentarios en `docker-compose.dev.yml`.
 
-Al arrancar, el contenedor de Django (`migracion.sh`) hace, en orden:
-`migrate` (crea `content.solicitante`, `content.grupo`, `content.militar`,
-`content.tipo_libreta`, `content.libreta` y las tablas de Django en `public`),
-`cargar_datos` (carga `data.sql`, solo si `content.libreta` está vacía) y
-`init_superuser`, y
-luego `runserver`.
+En desarrollo, el contenedor de Django usa `Dockerfile.dev` y su entrypoint
+`migracion.dev.sh`: hace `migrate`, `cargar_datos` (carga `data.sql`, solo si
+`content.libreta` está vacía), `init_superuser`, `crear_usuarios` y luego
+`runserver`.
+
+En producción, `Dockerfile` usa `migracion.sh`: hace `migrate`,
+`collectstatic` e `init_superuser`, y luego arranca **Gunicorn** (no
+`runserver`).
 
 Configura `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` y
 `DJANGO_SUPERUSER_MILITAR_ID` en el `.env` de la raíz. El nombre de usuario
