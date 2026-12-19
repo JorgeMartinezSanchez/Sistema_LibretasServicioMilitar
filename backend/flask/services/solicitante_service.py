@@ -3,7 +3,7 @@ import logging
 from ..models import Persona, Solicitante
 from ..repository import GrupoRepository, PersonaRepository, SolicitanteRepository
 from ..dtos.solicitante_dtos import SolicitanteDTO_Input, SolicitanteDTO_Output
-from ..errors import BusinessRuleError, NotFoundError
+from ..errors import BusinessRuleError, NotFoundError, StatePatternError, StrategyPatternError
 from .services import Services
 from ..strategy.responsabilidad import (
     Responsabilidad,
@@ -104,9 +104,15 @@ class SolicitanteService(Services):
     def update_solicitante(
         self,
         solicitante_id: int,
+        user_role: str,
         datos: SolicitanteDTO_Input,
     ) -> SolicitanteDTO_Output:
         try:
+            user_role = (user_role or "").strip().lower()
+            strategy: Responsabilidad | None = self.strategy.get(user_role)
+            if strategy is None:
+                raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
+
             solicitante = self.repo.getOne(solicitante_id)
             if solicitante is None:
                 raise NotFoundError(f"No existe el solicitante id={solicitante_id}.")
@@ -115,15 +121,15 @@ class SolicitanteService(Services):
                 raise NotFoundError(f"No existe el grupo id={datos.grupo_id}.")
             valores = self._validar_datos(datos)
             nombre = self._extraer_persona(valores)
+            solicitante = strategy.editar_solicitante(self.repo, solicitante, **valores)
             persona = self.persona_repo.get_by_solicitante_id(solicitante_id)
             if persona is None:
                 self.persona_repo.create(Persona(**nombre, solicitante=solicitante))
             else:
                 self.persona_repo.update(persona, **nombre)
-            self.repo.update(solicitante, **valores)
             self.repo.commit()
             return self._to_dto(solicitante)
-        except BusinessRuleError:
+        except (BusinessRuleError, StrategyPatternError, StatePatternError):
             self.repo.rollback()
             raise
         except Exception:

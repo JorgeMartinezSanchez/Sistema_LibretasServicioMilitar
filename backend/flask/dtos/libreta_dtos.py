@@ -10,6 +10,18 @@ class LibretaDTO_Input:
     grupo_id: int 
 
 @dataclass(frozen=True)
+class LibretaContenidoDTO_Input:
+    primer_nombre: str
+    segundo_nombre: str | None
+    apellido_paterno: str
+    apellido_materno: str
+    grupo_sanguineo: str
+    estatura: str
+    edad: int
+    peso: float
+    tipo_libreta_id: int
+
+@dataclass(frozen=True)
 class LibretaDTO_Input_State:
     solicitante_id: int
     militar_id: int

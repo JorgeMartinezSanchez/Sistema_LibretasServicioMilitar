@@ -1,8 +1,13 @@
 import logging
 from datetime import date
 
-from ..dtos.libreta_dtos import LibretaDTO_Input, LibretaDTO_Output, LibretaDTO_Output30DaysDue
-from ..errors import BusinessRuleError, NotFoundError
+from ..dtos.libreta_dtos import (
+    LibretaContenidoDTO_Input,
+    LibretaDTO_Input,
+    LibretaDTO_Output,
+    LibretaDTO_Output30DaysDue,
+)
+from ..errors import BusinessRuleError, NotFoundError, StatePatternError, StrategyPatternError
 from ..models import EstadoLibreta, Libreta, Militar, Solicitante, Grupo, TipoLibreta
 from ..repository import (
     GrupoRepository,
@@ -11,6 +16,7 @@ from ..repository import (
     SolicitanteRepository,
     TipoLibretaRepository,
 )
+from ..state.libreta import crear_estado
 from .services import Services
 from .grupo_services import GrupoService
 from ..strategy.responsabilidad import (
@@ -222,6 +228,46 @@ class LibretaService(Services):
         finally:
             self.repo.close()
 
+    def update_contenido(
+        self,
+        libreta_id: int,
+        user_role: str,
+        datos: LibretaContenidoDTO_Input,
+    ) -> LibretaDTO_Output:
+        """Actualiza los datos del solicitante y tipo de una libreta devuelta para corrección."""
+        try:
+            user_role = (user_role or "").strip().lower()
+            strategy: Responsabilidad | None = self.strategy.get(user_role)
+            if strategy is None:
+                raise BusinessRuleError(f"No existe una estrategia para el rol '{user_role}'.")
+
+            libreta = self.repo.getOne(libreta_id)
+            if libreta is None:
+                raise NotFoundError(f"No existe la libreta id={libreta_id}.")
+
+            if isinstance(datos.tipo_libreta_id, bool) or not isinstance(datos.tipo_libreta_id, int):
+                raise BusinessRuleError("El tipo de libreta es inválido.")
+            tipo_libreta = self.tipo_libreta_repo.getOne(datos.tipo_libreta_id)
+            if tipo_libreta is None:
+                raise NotFoundError(f"No existe el tipo de libreta id={datos.tipo_libreta_id}.")
+
+            cambios = self._validar_contenido(datos)
+            cambios["tipo_libreta"] = tipo_libreta
+
+            estado_actual = crear_estado(libreta)
+            libreta = strategy.editar_libreta(estado_actual, cambios, self.repo)
+            self.repo.commit()
+            return self._to_dto(libreta)
+        except (BusinessRuleError, StrategyPatternError, StatePatternError):
+            self.repo.rollback()
+            raise
+        except Exception:
+            self.repo.rollback()
+            logger.exception("Error al editar el contenido de la libreta id=%s", libreta_id)
+            raise
+        finally:
+            self.repo.close()
+
     def delete_libreta(self, libreta_id: int) -> LibretaDTO_Output:
         try:
             libreta = self.repo.getOne(libreta_id)
@@ -288,7 +334,12 @@ class LibretaService(Services):
             else:
                 if user_role == "registrador" and estado_ != EstadoLibreta.ENVIADO:
                     raise BusinessRuleError("El registrador solo puede enviar libretas.")
-                libreta = self.repo.update(libreta, estado=estado_, fecha_de_estado=date.today())
+                fecha_de_estado = crear_estado(libreta).fecha_para_nuevo_estado(estado_)
+                libreta = self.repo.update(
+                    libreta,
+                    estado=estado_,
+                    fecha_de_estado=fecha_de_estado,
+                )
             self.repo.commit()
             return self._to_dto(libreta)
         except BusinessRuleError:
@@ -314,6 +365,48 @@ class LibretaService(Services):
             raise
         finally:
             self.repo.close()
+
+    @staticmethod
+    def _validar_contenido(datos: LibretaContenidoDTO_Input) -> dict:
+        textos = {
+            "primer_nombre": datos.primer_nombre,
+            "segundo_nombre": "" if datos.segundo_nombre is None else datos.segundo_nombre,
+            "apellido_paterno": datos.apellido_paterno,
+            "apellido_materno": datos.apellido_materno,
+            "grupo_sanguineo": datos.grupo_sanguineo,
+            "estatura": datos.estatura,
+        }
+        if any(not isinstance(valor, str) for valor in textos.values()):
+            raise BusinessRuleError("Los campos de texto deben ser cadenas válidas.")
+
+        valores = {campo: valor.strip() for campo, valor in textos.items()}
+        obligatorios = (
+            "primer_nombre", "apellido_paterno", "apellido_materno",
+            "grupo_sanguineo", "estatura",
+        )
+        if any(not valores[campo] for campo in obligatorios):
+            raise BusinessRuleError("Los nombres, apellidos, grupo sanguíneo y estatura son obligatorios.")
+
+        limites = {
+            "primer_nombre": 50,
+            "segundo_nombre": 50,
+            "apellido_paterno": 50,
+            "apellido_materno": 50,
+            "grupo_sanguineo": 5,
+            "estatura": 10,
+        }
+        for campo, limite in limites.items():
+            if len(valores[campo]) > limite:
+                raise BusinessRuleError(f"El campo '{campo}' no puede superar {limite} caracteres.")
+
+        if isinstance(datos.edad, bool) or not isinstance(datos.edad, int) or datos.edad < 0:
+            raise BusinessRuleError("La edad debe ser un número entero mayor o igual a 0.")
+        if isinstance(datos.peso, bool) or not isinstance(datos.peso, (int, float)) or datos.peso < 0:
+            raise BusinessRuleError("El peso debe ser un número mayor o igual a 0.")
+
+        valores["edad"] = datos.edad
+        valores["peso"] = float(datos.peso)
+        return valores
 
     @staticmethod
     def _to_dto(libreta: Libreta) -> LibretaDTO_Output:

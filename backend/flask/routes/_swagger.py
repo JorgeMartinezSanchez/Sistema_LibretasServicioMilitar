@@ -87,3 +87,22 @@ LIBRETA_BODY = {
         "grupo_id": {"type": "integer", "example": 1},
     },
 }
+
+LIBRETA_CONTENIDO_BODY = {
+    "type": "object",
+    "required": [
+        "primer_nombre", "segundo_nombre", "apellido_paterno", "apellido_materno",
+        "grupo_sanguineo", "estatura", "edad", "peso", "tipo_libreta_id",
+    ],
+    "properties": {
+        "primer_nombre": {"type": "string", "example": "Juan"},
+        "segundo_nombre": {"type": "string", "x-nullable": True, "example": "Carlos"},
+        "apellido_paterno": {"type": "string", "example": "Perez"},
+        "apellido_materno": {"type": "string", "example": "Lopez"},
+        "grupo_sanguineo": {"type": "string", "example": "O+"},
+        "estatura": {"type": "string", "example": "1.75"},
+        "edad": {"type": "integer", "example": 18},
+        "peso": {"type": "number", "format": "float", "example": 70.5},
+        "tipo_libreta_id": {"type": "integer", "example": 1},
+    },
+}

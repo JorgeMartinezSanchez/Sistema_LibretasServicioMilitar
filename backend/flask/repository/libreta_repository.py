@@ -4,6 +4,7 @@ from ..strategy.responsabilidad import Responsabilidad
 from ..models import EstadoLibreta
 from sqlalchemy import func, select
 from ..models import TipoLibreta
+from ..state.libreta import LibretaState
 
 class LibretaRepository(Repository):
     model = Libreta
@@ -31,6 +32,10 @@ class LibretaRepository(Repository):
             )
         )
         return self.session.scalar(query) or 0
+
+    def editar_contenido(self, state: LibretaState, cambios: dict) -> Libreta:
+        libreta = state.editar(cambios)
+        return self.update(libreta, tipo_libreta=libreta.tipo_libreta)
 
     def getTotalLibretas(self, tipo_libreta_nombre: str) -> int:
         query = (

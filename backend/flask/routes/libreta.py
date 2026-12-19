@@ -2,10 +2,10 @@ from flask import Blueprint, g, jsonify, request
 from werkzeug.exceptions import BadRequest
 
 from ..auth import require_auth
-from ..dtos.libreta_dtos import LibretaDTO_Input
+from ..dtos.libreta_dtos import LibretaContenidoDTO_Input, LibretaDTO_Input
 from ..models import EstadoLibreta
 from ._utils import parse_dto, service, to_json
-from ._swagger import LIBRETA_BODY, document
+from ._swagger import LIBRETA_BODY, LIBRETA_CONTENIDO_BODY, document
 
 bp = Blueprint("libretas", __name__, url_prefix="/libretas")
 
@@ -62,6 +62,24 @@ def update_libreta(libreta_id: int):
     resultado = service("libreta").update_libreta(
         libreta_id,
         parse_dto(LibretaDTO_Input),
+    )
+    return jsonify(to_json(resultado))
+
+
+@bp.put("/<int:libreta_id>/contenido")
+@document(
+    "Editar contenido de libreta devuelta para corrección",
+    "Libretas",
+    body=LIBRETA_CONTENIDO_BODY,
+    path_parameter="libreta_id",
+)
+@require_auth
+def update_libreta_contenido(libreta_id: int):
+    rol = (g.current_user.role or "").lower()
+    resultado = service("libreta").update_contenido(
+        libreta_id,
+        rol,
+        parse_dto(LibretaContenidoDTO_Input),
     )
     return jsonify(to_json(resultado))
 
