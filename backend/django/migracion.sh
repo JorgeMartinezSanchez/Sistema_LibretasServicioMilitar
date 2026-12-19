@@ -13,9 +13,6 @@ echo "==> Recolectando archivos estáticos..."
 python manage.py collectstatic --noinput
 
 echo "==> Asegurando el superusuario inicial..."
-if ! python manage.py init_superuser; then
-    echo "==> AVISO: no se pudo inicializar el superusuario (faltan datos iniciales en content.militar)." >&2
-    echo "    Django arrancará igualmente; carga/inicializa los datos y vuelve a ejecutar init_superuser." >&2
-fi
+python manage.py init_superuser
 
 exec "$@"
