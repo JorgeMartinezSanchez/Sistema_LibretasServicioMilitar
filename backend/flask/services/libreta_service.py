@@ -12,7 +12,7 @@ from ..repository import (
     TipoLibretaRepository,
 )
 from .services import Services
-from . import GrupoService
+from .grupo_services import GrupoService
 from ..strategy.responsabilidad import (
     Responsabilidad,
     ResponsabilidadEntregador,

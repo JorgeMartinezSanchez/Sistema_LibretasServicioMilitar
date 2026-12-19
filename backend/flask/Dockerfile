@@ -29,12 +29,14 @@ RUN addgroup --system app && adduser --system --ingroup app app
 # Dependencias ya instaladas desde la etapa anterior
 COPY --from=builder /install /usr/local
 
-# Código de la aplicación
-COPY --chown=app:app . .
+# Código de la aplicación (como paquete backend.flask para sus imports relativos)
+COPY --chown=app:app . /app/backend/flask
+
+ENV PYTHONPATH=/app
 
 USER app
 
 EXPOSE 5000
 
-# Gunicorn: "main:app" = archivo main.py con variable `app`
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "3", "--timeout", "60", "--access-logfile", "-", "main:app"]
+# Gunicorn: backend.flask.main:app = paquete backend/flask/main.py, variable `app`
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "3", "--timeout", "60", "--access-logfile", "-", "backend.flask.main:app"]

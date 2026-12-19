@@ -1,6 +1,64 @@
 services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  django:
+    build:
+      context: ./backend/django
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-cambiar-en-produccion}
+      DOMAIN: ${DOMAIN}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY}
+      JWT_COOKIE_DOMAIN: .${DOMAIN}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PORT: 5432
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD}
+      DJANGO_SUPERUSER_MILITAR_ID: ${DJANGO_SUPERUSER_MILITAR_ID}
+    volumes:
+      - django_static:/app/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+
+  flask:
+    build:
+      context: ./backend/flask
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY}
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      SESSION_COOKIE_SECURE: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+
   nginx:
     image: nginx:latest
+    restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
@@ -9,15 +67,21 @@ services:
     volumes:
       - ./nginx/prod:/etc/nginx/templates:ro
       - ./nginx/snippets:/etc/nginx/snippets:ro
-      - ./certbot/conf:/etc/letsencrypt:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
       - ./certbot/www:/var/www/certbot:ro
+      - django_static:/var/www/django-static:ro
     entrypoint: ["/bin/sh", "-c"]
     command: ["(while :; do sleep 6h; nginx -s reload; done) & exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+    depends_on:
+      - django
+      - flask
+      - frontend
+      - admin
 
   certbot:
     image: certbot/certbot:latest
     volumes:
-      - ./certbot/conf:/etc/letsencrypt
+      - /etc/letsencrypt:/etc/letsencrypt
       - ./certbot/www:/var/www/certbot
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'"
     restart: unless-stopped
@@ -31,6 +95,7 @@ services:
         VITE_DJANGO_URL: https://backend.${DOMAIN}
         VITE_FLASK_URL: https://service.${DOMAIN}
         VITE_ADMIN_URL: https://admin.${DOMAIN}
+    restart: unless-stopped
 
   admin:
     build:
@@ -41,3 +106,8 @@ services:
         VITE_DJANGO_URL: https://backend.${DOMAIN}
         VITE_FLASK_URL: https://service.${DOMAIN}
         VITE_ADMIN_URL: https://admin.${DOMAIN}
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  django_static:
